@@ -503,7 +503,7 @@ body.battle-open{
     <div class="menu-item"><div><b>エラーログ</b><div class="small">Androidでは表示＋コピー、PCでは保存</div></div><button onclick="exportErrorLogJSON()">出力</button></div>
     <div class="menu-item"><div><b>手動セーブ</b><div class="small" id="cleanSaveStatus">AUTO SAVE ON</div></div><button onclick="save(true)">保存</button></div>
     <div class="menu-item"><div><b>ストーリー</b><div class="small">進行状況を確認</div></div><button onclick="showLegacySection('story')">開く</button></div>
-    <div class="menu-item"><div><b>設定/リセット</b><div class="small">進行初期化</div></div><button class="danger" onclick="if(confirm('初期化しますか？')){localStorage.removeItem(KEY);location.reload()}">RESET</button></div>
+    <div class="menu-item"><div><b>設定/リセット</b><div class="small">進行初期化</div></div><button class="danger" onclick="resetProgress()">RESET</button></div>
   </div>
 </section>
 
@@ -767,8 +767,15 @@ function updateAutosaveStatus(){
   let d=new Date(S.autosave.last);
   el.textContent="AUTO SAVE: "+d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 }
+let resettingProgress=false;
+function resetProgress(){
+  if(!confirm("初期化しますか？"))return;
+  localStorage.removeItem(KEY);
+  resettingProgress=true;
+  location.reload();
+}
 function autosaveNow(reason="interval"){
-  if(S.autosave && S.autosave.enabled===false)return;
+  if(resettingProgress || S.autosave?.enabled===false)return;
   track("autosave",{source:reason});
   save(false);
 }
@@ -784,6 +791,7 @@ function startAutosave(){
 
 function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x){S={...S,...x.S};NPCS=x.NPCS||NPCS}}catch(e){}}
 function save(m=false){
+  if(resettingProgress)return;
   if(!S.autosave)S.autosave={enabled:true,last:0};
   S.autosave.last=Date.now();
   localStorage.setItem(KEY,JSON.stringify({S,NPCS}));
@@ -1703,7 +1711,7 @@ function runTutorialAction(action){
 }
 function ensureTrial(){
   const base={startedDungeon:false,returned:false,viewedCards:false,townEvent:false,firstReturnReward:false,completed:false,completionShown:false};
-  S.trial={...base,...(S.trial||{})};
+  S.trial??=base;
   return S.trial;
 }
 function trialProgress(){
@@ -1741,25 +1749,25 @@ function renderTrialMission(){
   text.textContent=trialGuide();
   prog.textContent=trialProgress()+" / 5";
 }
+let trialCompletionTimer=null;
 function checkTrialCompletion(){
-  let tr=ensureTrial();
-  if((tr.completed && tr.completionShown) || trialProgress()<5)return;
+  const tr=ensureTrial();
+  if(tr.completionShown || trialProgress()<5 || trialCompletionTimer!==null)return;
   tr.completed=true;
-  const drawer=document.getElementById("townEventDrawer");
-  if(drawer?.classList.contains("show")){
-    tr.completionShown=false;
+  // The action that earned the clear may still be opening its result drawer.
+  trialCompletionTimer=setTimeout(()=>{
+    trialCompletionTimer=null;
+    if(resettingProgress || document.getElementById("townEventDrawer")?.classList.contains("show"))return;
+    showTownEvent(
+      "体験版ミッション達成",
+      "最初の探索、帰還、カード確認、街イベント、指定カード5種の収集を達成した。\n島の流れはもう掴めている。",
+      "<b>TRIAL CLEAR</b><br>ここからは霧森エルムの解放、AI探索者との交換、指定カード100種収集を自由に試せます。",
+      "event-special"
+    );
+    tr.completionShown=true;
+    track("trial_complete",{specified:sc(),lv:S.lv});
     save();
-    return;
-  }
-  tr.completionShown=true;
-  track("trial_complete",{specified:sc(),lv:S.lv});
-  save();
-  setTimeout(()=>showTownEvent(
-    "体験版ミッション達成",
-    "最初の探索、帰還、カード確認、街イベント、指定カード5種の収集を達成した。\n島の流れはもう掴めている。",
-    "<b>TRIAL CLEAR</b><br>ここからは霧森エルムの解放、AI探索者との交換、指定カード100種収集を自由に試せます。",
-    "event-special"
-  ),160);
+  },0);
 }
 function nextActionGuide(){
   if(trialProgress()<5) return trialGuide();
@@ -1848,7 +1856,7 @@ document.getElementById("npcList").innerHTML=NPCS.map((n,i)=>'<div class=npc><di
 let st={sc:sc(),trades:S.trades,wins:S.wins,lv:S.lv,boss:S.boss},active=false;document.getElementById("storyList").innerHTML=STORY.map((q,i)=>{let done=q[1](st),cl=done?"done":(!active?(active=true,"active"):"");return '<div class="chapter '+cl+'"><b>CH.'+(i+1)+' '+q[0]+'</b><div class=small>'+q[2]+'</div><span class=tag>'+(done?"CLEAR":"IN PROGRESS")+'</span></div>'}).join("");
 renderShop();renderTelemetry();renderPlayers();if(S.town===7)document.getElementById("conditionHint").innerHTML += '<div style="margin-top:8px"><button '+(S.lv>=15?"":"disabled")+' onclick="boss()">島の守護者に挑戦</button></div>';renderLog()}
 function renderLog(){document.getElementById("log").innerHTML=S.log.slice().reverse().map(x=>'<p class="'+x.c+'">['+x.t+'] '+x.m+'</p>').join("")}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");["world","story","specified","free","rivals","shop","analytics","players"].forEach(id=>document.getElementById(id).style.display=id===b.dataset.tab?"block":"none")});document.getElementById("explore").onclick=explore;document.getElementById("event").onclick=townEvent;document.getElementById("duel").onclick=()=>{let ns=NPCS.filter(n=>n.town===S.town);ns.length?battle(choice(ns)):log("現在地に探索者なし。","warn")};document.getElementById("rest").onclick=rest;document.getElementById("save").onclick=()=>save(true);document.getElementById("tick").onclick=()=>{tick(true);save();syncStatusUI();render()};document.getElementById("reset").onclick=()=>{if(confirm("初期化しますか？")){localStorage.removeItem(KEY);location.reload()}};document.getElementById("closeCombat").onclick=()=>{AUTO_BATTLE=false;if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}if(B){track("battle_escape",{npc:B.npc.name,result:"fold"});B=null}document.getElementById("combat").classList.remove("show");document.body.classList.remove("battle-open")};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");["world","story","specified","free","rivals","shop","analytics","players"].forEach(id=>document.getElementById(id).style.display=id===b.dataset.tab?"block":"none")});document.getElementById("explore").onclick=explore;document.getElementById("event").onclick=townEvent;document.getElementById("duel").onclick=()=>{let ns=NPCS.filter(n=>n.town===S.town);ns.length?battle(choice(ns)):log("現在地に探索者なし。","warn")};document.getElementById("rest").onclick=rest;document.getElementById("save").onclick=()=>save(true);document.getElementById("tick").onclick=()=>{tick(true);save();syncStatusUI();render()};document.getElementById("reset").onclick=resetProgress;document.getElementById("closeCombat").onclick=()=>{AUTO_BATTLE=false;if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}if(B){track("battle_escape",{npc:B.npc.name,result:"fold"});B=null}document.getElementById("combat").classList.remove("show");document.body.classList.remove("battle-open")};
 
 document.getElementById("helpBtn").onclick=()=>showTutorial(0);
 document.getElementById("renameBtn").onclick=()=>openNameModal(false);
@@ -2388,6 +2396,9 @@ function renderCleanMenu(){
 }
 document.querySelectorAll("#bottomNav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.getElementById("enterDungeon").onclick=newDungeonRun;
+document.addEventListener("DOMContentLoaded",()=>{
+  if(S.playerName && S.tutorialSeen)checkTrialCompletion();
+});
 
 load();ensureTelemetry();track("session_start",{version:"v18.12-status-sync"});if(!S.log.length)log("v8 PLAYTEST START。テレメトリ記録を開始。","accent");render();save();startAutosave();updateErrorBadge();switchView(S.dungeon?.active?"dungeon":"world");if(!S.playerName)openNameModal(true);else if(!S.tutorialSeen)showTutorial(0);
 </script>

@@ -1,0 +1,2481 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELIC ISLAND v5</title>
+<style>
+:root{--bg:#061019;--p:#0c1721;--p2:#112332;--line:#29485c;--tx:#eef7ff;--mut:#8fa6b8;--cyan:#62dcff;--gold:#efc66a;--green:#59d98e;--red:#ff7180;--violet:#a98bff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0,#12374e,transparent 32%),radial-gradient(circle at 85% 5%,#251f4d,transparent 28%),linear-gradient(#061019,#09141d 60%,#061019);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#fff04 1px,transparent 1px),linear-gradient(90deg,#fff04 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:var(--tx);background:linear-gradient(#173048,#102536);border:1px solid #31536c;border-radius:11px;padding:9px 12px;cursor:pointer;box-shadow:0 5px 18px #0004}button:hover{filter:brightness(1.1)}button:disabled{opacity:.35}.primary{background:linear-gradient(#167aa8,#0e5278);border-color:#45bce8}.gold{background:linear-gradient(#735b22,#4e3b18);border-color:#ad8941}.danger{background:linear-gradient(#6d2530,#421820);border-color:#9d3c49}
+.wrap{max-width:1380px;margin:auto;padding:12px}.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#102433dd,#161d34dd);box-shadow:0 20px 55px #0006}.hero h1{margin:0;font-size:25px;letter-spacing:.18em}.sub,.small{font-size:11px;color:var(--mut)}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}.stat,.panel{background:linear-gradient(#0f1f2cee,#0a1720ee);border:1px solid #203e53;border-radius:14px}.stat{padding:10px 12px}.stat b{font-size:18px;display:block}.stat span{font-size:10px;color:var(--mut)}
+.layout{display:grid;grid-template-columns:1.38fr .62fr;gap:10px}.panel{padding:12px;box-shadow:0 18px 45px #0003}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tab.active{border-color:var(--cyan);background:linear-gradient(#16516d,#11364c);box-shadow:0 0 20px #31b7e72b}
+h2{font-size:14px;margin:0}.section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.worldgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:8px}
+.island{position:relative;min-height:430px;border:1px solid #2a4b61;border-radius:18px;overflow:hidden;background:
+radial-gradient(ellipse at 50% 55%,#214b42 0 19%,#183b35 20% 28%,transparent 29%),
+radial-gradient(ellipse at 50% 52%,#184254 0 35%,#0c2531 36% 52%,#07151e 53% 100%);box-shadow:inset 0 0 70px #0008}
+.island:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#fff1 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#fff1 0 2px,transparent 3px);background-size:80px 80px}
+.node{position:absolute;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:2px solid #325a70;background:radial-gradient(circle,#18394a,#0c1c27 70%);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;padding:7px;cursor:pointer;z-index:2;box-shadow:0 10px 25px #0006}
+.node.active{border-color:var(--cyan);box-shadow:0 0 25px #5bdfff66,0 10px 25px #0007}.node.lock{opacity:.35}
+.townview{min-height:430px;border:1px solid #2a4b61;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#132b3a,#0b1720);position:relative}
+.townart{height:230px;position:relative;overflow:hidden;background:linear-gradient(180deg,#19435c 0,#0f2b3a 52%,#0c1c25 53%)}
+.townart .moon{position:absolute;right:35px;top:28px;width:70px;height:70px;border-radius:50%;background:#dbeeff;box-shadow:0 0 35px #dbeeff55}
+.townart .mount{position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(150deg,transparent 0 20%,#132531 21% 40%,transparent 41%),linear-gradient(210deg,transparent 0 28%,#10212b 29% 49%,transparent 50%)}
+.townart .city{position:absolute;bottom:0;left:8%;right:8%;height:70px;background:repeating-linear-gradient(90deg,#142a36 0 18px,#10212b 19px 28px);clip-path:polygon(0 100%,0 55%,8% 55%,8% 30%,14% 30%,14% 60%,22% 60%,22% 15%,28% 15%,28% 58%,35% 58%,35% 35%,43% 35%,43% 70%,52% 70%,52% 25%,60% 25%,60% 58%,69% 58%,69% 10%,76% 10%,76% 65%,84% 65%,84% 40%,91% 40%,91% 72%,100% 72%,100% 100%)}
+.towninfo{padding:11px}.box{margin-top:8px;padding:10px;border:1px solid #29475b;border-radius:12px;background:linear-gradient(#0e1e29,#0b1720)}
+.progress{height:8px;background:#071119;border:1px solid #20384a;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#2fb9e8,#65e3ae)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:7px;max-height:560px;overflow:auto}.card{background:linear-gradient(160deg,#132738,#0b1721);border:1px solid #2a4659;border-radius:13px;padding:9px;min-height:132px;position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff06,transparent 35%);pointer-events:none}.id{font-size:9px;color:var(--mut)}.name{font-weight:800;font-size:13px;margin:4px 0}.desc{font-size:10px;color:var(--mut);min-height:35px}.tag{display:inline-block;margin-top:5px;padding:2px 6px;border:1px solid #36536a;border-radius:999px;font-size:9px}.r-S{border-color:#b49548}.r-A{border-color:#7964c8}.r-B{border-color:#3477a7}.r-C{border-color:#3d675d}
+.log{height:300px;overflow:auto;padding:9px;border:1px solid #1c3445;border-radius:12px;background:#07121a;font-size:11px;line-height:1.55}.log p{margin:.3em 0}.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}.accent{color:var(--cyan)}.violet{color:var(--violet)}
+.npc{border:1px solid #29465a;border-radius:12px;background:linear-gradient(#112332,#0b1822);padding:9px;margin-bottom:7px}.npc-head{display:flex;justify-content:space-between}.chapter{border:1px solid #2a4659;background:#0d1c27;border-radius:12px;padding:10px;margin-bottom:8px}.chapter.done{opacity:.5}.chapter.active{border-color:#6ed8ff}
+.combat{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:30;padding:16px}.combat.show{display:flex}.combatbox{width:min(760px,100%);border:1px solid #36566d;border-radius:18px;background:linear-gradient(180deg,#101f2b,#08131b);padding:14px;box-shadow:0 30px 90px #000c}.fighters{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}.fighter{border:1px solid #2d4d61;border-radius:15px;padding:14px;background:#0c1b25}.vs{font-weight:900;color:var(--gold);font-size:20px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.worldgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.wrap{padding:8px}.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:19px}.fighters{grid-template-columns:1fr}.vs{text-align:center}}
+
+.guidebar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0;padding:11px 13px;border:1px solid #2c5870;border-radius:14px;background:linear-gradient(135deg,#102a39,#13213a);box-shadow:0 10px 28px #0004}
+.guidebar b{font-size:13px}.guide-next{font-size:11px;color:#b9dff0;margin-top:3px}
+.trialbar{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;margin:-2px 0 10px;padding:10px 12px;border:1px solid #5b7440;border-radius:13px;background:linear-gradient(135deg,#172719,#142333);box-shadow:0 10px 28px #0003}
+.trialbadge{font-size:10px;font-weight:800;color:#0b1720;background:#8be08f;border-radius:999px;padding:4px 8px}.trialtext{font-size:12px;color:#dff6e1;line-height:1.45}.trialprogressmini{font-size:11px;color:#efc66a;white-space:nowrap}
+.helpbtn{white-space:nowrap}
+.tutorial{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.tutorial.show{display:flex}
+.tutorialbox{width:min(640px,100%);background:linear-gradient(180deg,#102331,#09151e);border:1px solid #3c6882;border-radius:18px;padding:16px;box-shadow:0 30px 90px #000c}
+.tutorialstep{display:none}.tutorialstep.active{display:block}
+.tutorialstep h3{margin:0 0 8px;font-size:18px}
+.tutorialstep p{font-size:13px;line-height:1.7;color:#d7e7f2}
+.tutorialstep .tip{margin-top:10px;padding:9px 10px;border:1px solid #31536a;border-radius:10px;background:#0b1a24;font-size:12px;color:#a9c7d8}
+.tutorialnav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.tutorialprogress{display:flex;gap:5px;margin:8px 0 12px}.tutorialdot{width:100%;height:4px;border-radius:999px;background:#24475b}.tutorialdot.active{background:var(--cyan);box-shadow:0 0 12px #62dcff88}
+.tutorialactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.tutorialactions button{font-size:11px;padding:7px 9px}
+.helpgrid{display:grid;gap:8px;margin-top:10px}
+.helpitem{border:1px solid #29475b;border-radius:11px;padding:10px;background:#0c1a24}
+.helpitem b{font-size:12px}.helpitem div{font-size:11px;color:#9fb4c4;margin-top:3px;line-height:1.5}
+
+
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.shopitem{border:1px solid #2d4e63;border-radius:12px;padding:10px;background:linear-gradient(160deg,#132738,#0a1720)}
+.shopitem .price{font-size:12px;color:#efc66a;margin-top:6px}
+.shopmeta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.shopbadge{font-size:9px;padding:2px 6px;border:1px solid #48677b;border-radius:999px}
+
+
+.market-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
+.market-kpi{border:1px solid #2e5166;border-radius:10px;padding:8px;background:#0b1b25}
+.market-kpi b{display:block;font-size:13px}.market-kpi span{font-size:9px;color:#8fa6b8}
+.auction{border:1px solid #6b5630;background:linear-gradient(160deg,#251e10,#12100b);border-radius:13px;padding:11px;margin-top:8px}
+.auction .bid{font-size:20px;font-weight:900;color:#efc66a}
+.price-up{color:#ff9c77}.price-down{color:#66dca0}
+.marketlog{max-height:180px;overflow:auto;font-size:10px;line-height:1.5;border-top:1px solid #28475b;margin-top:8px;padding-top:7px}
+
+
+.market-table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}
+.market-table th,.market-table td{border-bottom:1px solid #233e50;padding:6px;text-align:right}
+.market-table th:first-child,.market-table td:first-child{text-align:left}
+.spark{height:32px;width:90px}
+.portfolio{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px;margin-top:8px}
+.asset{border:1px solid #2c4c60;border-radius:11px;padding:9px;background:#0c1b25}
+.strategy{font-size:9px;color:#a98bff;border:1px solid #554b79;border-radius:999px;padding:2px 6px}
+
+
+.telemetrybox{border:1px solid #31556b;border-radius:12px;padding:10px;background:linear-gradient(160deg,#0e202c,#09161f);margin-top:8px}.telemetry-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.telemetry-kpi{border:1px solid #29475b;border-radius:9px;padding:7px;background:#0a1821}.telemetry-kpi b{display:block;font-size:13px}.telemetry-kpi span{font-size:9px;color:#8fa6b8}@media(max-width:560px){.telemetry-kpis{grid-template-columns:repeat(2,1fr)}}
+
+.auto-on{border-color:#efc66a!important;box-shadow:0 0 18px #efc66a44!important}
+.auto-note{font-size:10px;color:#efc66a;margin-top:6px}
+
+#autoStrategy{background:#0d1c27;color:#eef7ff;border:1px solid #31536c;border-radius:10px;padding:8px 9px}
+
+.player-table{width:100%;border-collapse:collapse;font-size:11px}
+.player-table th,.player-table td{padding:7px;border-bottom:1px solid #29475b;text-align:left}
+.player-table th{color:#9fb4c4;font-weight:600}
+.profilebox{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.profile-name{font-size:18px;font-weight:800}
+.name-modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.name-modal.show{display:flex}
+.name-box{width:min(420px,100%);background:linear-gradient(#102331,#09151e);border:1px solid #3b6077;border-radius:16px;padding:16px}
+.name-box input{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #31536c;background:#08151d;color:#eef7ff}
+
+.tactical-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.intent-box,.hand-box{border:1px solid #2e5166;border-radius:12px;padding:9px;background:#0a1821}
+.intent-bars{display:grid;gap:5px;margin-top:7px}
+.intent-row{display:grid;grid-template-columns:76px 1fr 42px;gap:6px;align-items:center;font-size:10px}
+.intent-meter{height:7px;background:#08131b;border:1px solid #29475b;border-radius:999px;overflow:hidden}
+.intent-meter i{display:block;height:100%;background:linear-gradient(90deg,#5f9cff,#a98bff)}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.hand-card{border:1px solid #34546a;border-radius:10px;padding:7px;background:linear-gradient(160deg,#132738,#0a1720);cursor:pointer;min-height:78px;font-size:10px}
+.hand-card strong{display:block;font-size:11px;margin-bottom:3px}
+.energy-pips{display:flex;gap:4px;margin-top:5px}
+.energy-pip{width:12px;height:12px;border-radius:50%;border:1px solid #44718a;background:#102633}
+.energy-pip.on{background:#62dcff;box-shadow:0 0 10px #62dcff55}
+.battle-choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tactical-note{font-size:10px;color:#efc66a;margin-top:5px}
+@media(max-width:650px){.tactical-grid{grid-template-columns:1fr}.hand{grid-template-columns:repeat(2,1fr)}}
+
+/* v18 CLEAN UX */
+body{padding-bottom:78px}
+.hero{position:sticky;top:0;z-index:20;padding:10px 13px;border-radius:0 0 16px 16px}
+.hero .sub{display:none}
+.hero-right button:not(#helpBtn){padding:7px 9px}
+.stats{grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.stat{padding:8px 9px}
+.stat:nth-child(6){display:none}
+.tabs{display:none!important}
+.layout{grid-template-columns:1fr}
+aside.panel{display:none}
+.panel{border-radius:14px;padding:10px}
+.section-title{margin-bottom:6px}
+.worldgrid{grid-template-columns:1fr}
+.townview{min-height:0}
+.townart{height:150px}
+.action-primary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.action-primary button{padding:13px 10px;font-weight:700}
+.action-secondary{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.action-secondary button{padding:7px 9px;font-size:11px}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#08131bf2;border:1px solid #29475b;border-bottom:0;border-radius:16px 16px 0 0;backdrop-filter:blur(12px);box-shadow:0 -12px 35px #0008}
+.bottom-nav button{border:0;border-radius:0;background:transparent;box-shadow:none;padding:10px 4px 8px;font-size:10px;color:#9fb4c4}
+.bottom-nav button.active{color:#62dcff;background:#123046}
+.bottom-nav .nav-icon{display:block;font-size:18px;line-height:1.1;margin-bottom:3px}
+.view{display:none}.view.active{display:block}
+.compact-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.compact-card{border:1px solid #2a4659;border-radius:10px;padding:8px;background:#0c1a24;cursor:pointer;min-height:78px}
+.compact-card .name{font-size:11px}.compact-card .desc{display:none}
+.drawer{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:70}
+.drawer.show{display:flex}
+.drawer-sheet{width:min(760px,100%);max-height:78vh;overflow:auto;margin:auto;background:#0b1721;border:1px solid #31536c;border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -30px 70px #000b}
+.menu-list{display:grid;gap:7px}
+.menu-item{display:flex;justify-content:space-between;align-items:center;border:1px solid #29475b;border-radius:11px;padding:10px;background:#0b1a24}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.kpi-mini{padding:7px;border:1px solid #29475b;border-radius:9px;background:#091821;text-align:center}
+.kpi-mini b{display:block;font-size:13px}.kpi-mini span{font-size:8px;color:#8fa6b8}
+.card-detail-body .card{max-width:320px;margin:auto}
+#specifiedCards.cards,#freeCards.cards{display:none}
+#npcList .npc{padding:8px}
+@media(max-width:560px){
+  .stats{grid-template-columns:repeat(5,1fr)}
+  .stat b{font-size:14px}.stat span{font-size:8px}
+  .townart{height:120px}
+  .action-primary{grid-template-columns:1fr}
+  .compact-card-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* v18 ROGUELIKE */
+.dungeon-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:8px}
+.dungeon-map{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;aspect-ratio:1/1;border:1px solid #29475b;border-radius:14px;padding:6px;background:#071119;max-width:560px}
+.tile{position:relative;border-radius:5px;background:#0c1c26;border:1px solid #162b39;min-width:0}
+.tile.wall{background:#061018;border-color:#0b151d}
+.tile.floor{background:#102631}
+.tile.seen{background:#173746}
+.tile.player{outline:2px solid #62dcff;box-shadow:0 0 12px #62dcff66}
+.tile.enemy:after,.tile.chest:after,.tile.trap:after,.tile.exit:after,.tile.rival:after,.tile.merchant:after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.tile.enemy:after{content:"E";color:#ff7180}
+.tile.chest:after{content:"◆";color:#efc66a}
+.tile.trap:after{content:"×";color:#ff9c77}
+.tile.exit:after{content:"↑";color:#62dcff}
+.tile.rival:after{content:"R";color:#a98bff}
+.tile.merchant:after{content:"$";color:#59d98e}
+.dungeon-side{display:grid;gap:8px}
+.dungeon-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dungeon-actions button{padding:10px 6px}
+.runbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:5px}
+.runitem{border:1px solid #29475b;border-radius:9px;padding:7px;background:#0b1a24;font-size:10px}
+.riskbox{border:1px solid #6d4b31;background:linear-gradient(160deg,#21160c,#110c08);border-radius:11px;padding:9px}
+.floor-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:820px){.dungeon-wrap{grid-template-columns:1fr}.dungeon-map{max-width:none;width:100%}}
+
+button:active,.compact-card:active,.tile:active{transform:scale(.97);filter:brightness(1.15)}
+
+#autoExplorePolicy{background:#0d1c27;color:#eef7ff;border:1px solid #31536c;border-radius:10px;padding:8px 9px}
+.auto-explore-on{border-color:#efc66a!important;box-shadow:0 0 18px #efc66a44!important}
+
+/* v18.12 BATTLE UX FIX */
+.combat{
+  align-items:flex-start!important;
+  overflow-y:auto!important;
+  padding:10px 10px 170px!important;
+}
+.combatbox{
+  max-height:none!important;
+  overflow:visible!important;
+  margin:8px auto 120px!important;
+}
+#battleActions{
+  position:sticky!important;
+  bottom:72px!important;
+  z-index:90!important;
+  padding:10px!important;
+  margin:10px -6px 0!important;
+  background:linear-gradient(180deg,#0b1721f5,#071119f8)!important;
+  border:1px solid #31536c!important;
+  border-radius:14px!important;
+  box-shadow:0 -10px 30px #0009!important;
+}
+#battleActions button,#battleActions select{
+  flex:1 1 105px!important;
+  min-height:44px!important;
+}
+#battleHand{
+  max-height:240px!important;
+  overflow-y:auto!important;
+}
+#battleResult{
+  margin-bottom:8px!important;
+}
+body.battle-open .bottom-nav{
+  opacity:.18!important;
+  pointer-events:none!important;
+}
+body.battle-open{
+  overflow:hidden!important;
+}
+@media(max-width:560px){
+  .combat{padding:4px 6px 180px!important}
+  .combatbox{padding:10px!important;margin-top:2px!important}
+  .fighters{gap:6px!important}
+  .fighter{padding:8px!important}
+  #battleActions{
+    display:grid!important;
+    grid-template-columns:repeat(2,1fr)!important;
+    bottom:74px!important;
+  }
+  #battleActions button,#battleActions select{
+    width:100%!important;
+    min-width:0!important;
+  }
+  #battleHand{
+    max-height:205px!important;
+  }
+}
+
+
+.trade-selected{outline:2px solid #62dcff!important;box-shadow:0 0 16px #62dcff44!important}
+.player-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.player-actions button{padding:7px 10px;font-size:11px}
+
+#battleCloseBtn{font-size:15px;font-weight:800;position:sticky;bottom:76px;z-index:95}
+
+#townEventDrawer .drawer-sheet{max-height:82vh}
+.event-positive{color:#66dca0}.event-negative{color:#ff8f9a}.event-special{color:#efc66a}
+</style>
+</head>
+<body>
+<div id="runtimeError" style="display:none;position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#651d28;color:#fff;border:1px solid #ff7180;border-radius:10px;padding:10px;font-size:12px"></div>
+<div class="wrap">
+<div class="hero"><div><h1>RELIC ISLAND</h1><div class="sub">v5 SOLO / 100 CARD ADVENTURE</div></div><div class="row"><span class="small" id="autosaveStatus">AUTO SAVE: --</span><button id="save">SAVE</button><button id="tick" class="gold">世界を進める</button><button id="reset" class="danger">RESET</button></div></div>
+<div class="stats"><div class="stat"><b id="lv"></b><span>LEVEL</span></div><div class="stat"><b id="hp"></b><span id="hpLabel">HP</span></div><div class="stat"><b id="en"></b><span id="enLabel">ENERGY</span></div><div class="stat"><b id="coin"></b><span>COIN</span></div><div class="stat"><b id="specCount"></b><span>SPECIFIED</span></div><div class="stat"><b id="day"></b><span>WORLD DAY</span></div></div>
+
+<div class="guidebar">
+  <div><b>次にやること</b><div class="guide-next" id="nextGuide">まずは港町で「探索」を押してカードを集めよう。</div></div>
+  <button id="helpBtn" class="helpbtn">遊び方</button>
+</div>
+<div class="trialbar" id="trialMission">
+  <span class="trialbadge">TRIAL</span>
+  <div class="trialtext" id="trialText">体験版ミッションを準備中。</div>
+  <div class="trialprogressmini" id="trialProgressText">0 / 5</div>
+</div>
+<div class="layout">
+<main class="panel">
+<div class="tabs"><button class="tab active" data-tab="world">WORLD</button><button class="tab" data-tab="story">STORY</button><button class="tab" data-tab="specified">100 CARDS</button><button class="tab" data-tab="free">FREE</button><button class="tab" data-tab="rivals">RIVALS</button><button class="tab" data-tab="shop">SHOP</button><button class="tab" data-tab="analytics">ANALYTICS</button><button class="tab" data-tab="players">PLAYERS</button></div>
+<section id="world" class="view active">
+<div class="section-title"><h2>ISLAND MAP</h2><span class="small" id="worldStatus"></span></div>
+<div class="worldgrid">
+<div class="island" id="island"></div>
+<div class="townview"><div class="townart"><div class="moon"></div><div class="mount"></div><div class="city"></div></div><div class="towninfo"><b id="townName"></b><div class="small" id="townDesc"></div><div class="action-primary"><button id="enterDungeon" class="primary">ダンジョンへ</button><button id="explore" style="display:none" aria-hidden="true">legacy explore</button><button id="event">街イベントを見る</button></div><div class="action-secondary"><button id="duel">ライバル</button><button id="rest">宿屋 20C</button><button onclick="switchView('cleanMarket')">市場</button><button onclick="switchView('cleanCards')">カード</button></div><div class="box"><b>取得条件</b><div class="small" id="conditionHint"></div></div></div></div>
+</div>
+</section>
+<section id="story" class="view legacy-view" style="display:none"><div class="section-title"><h2>SOLO CAMPAIGN</h2><span class="small">完全ソロ対応</span></div><div id="storyList"></div></section>
+<section id="specified" class="view legacy-view" style="display:none"><div class="section-title"><h2>指定ポケット 100</h2><span class="small" id="goaltext"></span></div><div class="progress"><i id="goalbar"></i></div><div id="specifiedCards" class="cards" style="margin-top:8px"></div></section>
+<section id="free" class="view legacy-view" style="display:none"><div class="section-title"><h2>フリーポケット</h2><span class="small" id="freeText"></span></div><div id="freeCards" class="cards"></div></section>
+<section id="rivals" class="view legacy-view" style="display:none"><div class="section-title"><h2>AI RIVALS</h2><span class="small">自律移動・収集・交換</span></div><div id="npcList"></div></section>
+
+<section id="shop" class="view legacy-view" style="display:none">
+  <div class="section-title"><h2>ISLAND SHOP</h2><span class="small">DAY <span id="shopDay"></span> / 日替わり在庫</span></div>
+  <div class="box">
+    <div class="shopmeta">
+      <div><b>ショップの役割</b><div class="small">コインでカードや探索補助を購入。重複カードは売却して資金化できます。</div></div>
+      <button id="refreshShop">在庫更新 80C</button>
+    </div>
+  </div>
+  
+<div class="market-strip">
+  <div class="market-kpi"><b id="marketTown">-</b><span>LOCAL MARKET</span></div>
+  <div class="market-kpi"><b id="buyIndex">1.00x</b><span>BUY INDEX</span></div>
+  <div class="market-kpi"><b id="sellIndex">1.00x</b><span>SELL INDEX</span></div>
+  <div class="market-kpi"><b id="marketMood">NORMAL</b><span>MARKET MOOD</span></div>
+</div>
+
+<div class="auction">
+  <div class="shopmeta">
+    <div><b>希少品オークション</b><div class="small">毎日1枚。AI探索者も入札します。</div></div>
+    <span class="shopbadge" id="auctionRank">RANK ?</span>
+  </div>
+  <div id="auctionName" class="name">-</div>
+  <div class="small" id="auctionOwned">所持 ×0</div>
+  <div class="small">現在価格</div>
+  <div class="bid" id="auctionBid">0C</div>
+  <div class="small" id="auctionLeader">入札者なし</div>
+  <div class="row" style="margin-top:8px">
+    <button onclick="placeBid(50)">+50C 入札</button>
+    <button onclick="placeBid(150)">+150C 入札</button>
+    <button onclick="resolveAuction()" class="gold">オークション終了</button>
+  </div>
+</div>
+
+<div id="shopItems" class="shopgrid" style="margin-top:8px"></div>
+  <div class="box">
+    <b>重複カード売却</b>
+    <div class="small">FREEにある重複指定カードを売却できます。高レアほど高値。</div>
+    <div id="sellItems" class="shopgrid" style="margin-top:8px"></div>
+<div class="marketlog" id="marketLog"></div>
+<div class="box">
+  <div class="shopmeta">
+    <div><b>需給マーケット</b><div class="small">AI売買・在庫・人気度でカード価格が変動。安く買い高く売る投機も可能。</div></div>
+    <button id="marketAdvance">市場を1日進める</button>
+  </div>
+  <table class="market-table">
+    <thead><tr><th>カード</th><th>Rank</th><th>価格</th><th>需要</th><th>供給</th><th>24h</th><th>投機</th></tr></thead>
+    <tbody id="marketTable"></tbody>
+  </table>
+</div>
+
+<div class="box">
+  <b>投機ポートフォリオ</b>
+  <div class="small">指定ポケットとは別に「投資用カード」を保有。価格上昇を狙って売却できます。</div>
+  <div id="portfolio" class="portfolio"></div>
+</div>
+
+<div class="box">
+  <b>AI資産・戦略</b>
+  <div id="aiEconomy"></div>
+</div>
+
+  </div>
+</section>
+
+
+<section id="analytics" class="view legacy-view" style="display:none"><div class="section-title"><h2>PLAYTEST ANALYTICS</h2><span class="small">ローカル保存</span></div><div class="telemetrybox"><b>解析用ログ</b><div class="small">探索、戦闘、交換、購入、売却、移動、カード取得、市場、プレイ時間を記録します。</div><div class="telemetry-kpis"><div class="telemetry-kpi"><b id="metricEvents">0</b><span>EVENTS</span></div><div class="telemetry-kpi"><b id="metricMinutes">0</b><span>PLAY MIN</span></div><div class="telemetry-kpi"><b id="metricExplore">0</b><span>EXPLORES</span></div><div class="telemetry-kpi"><b id="metricBattles">0</b><span>BATTLES</span></div></div><div class="row" style="margin-top:9px"><button onclick="exportTelemetryJSON()" class="primary">JSONを書き出す</button><button onclick="exportTelemetryCSV()">CSVを書き出す</button><button onclick="exportTelemetrySummary()">要約TXT</button><button onclick="clearTelemetry()" class="danger">ログ削除</button></div></div>
+<div class="telemetrybox">
+  <b>ERROR LOG <span class="tag">件数 <span id="errorCount">0</span></span></b>
+  <div class="small">JavaScript・Promise・ファイル出力エラーを保存します。</div>
+  <div class="row" style="margin-top:8px">
+    <button onclick="exportErrorLogJSON()" class="primary">エラーJSON</button>
+    <button onclick="exportErrorLogTXT()">エラーTXT</button>
+    <button onclick="clearErrorLog()" class="danger">エラー削除</button>
+  </div>
+</div><div class="box"><b>直近イベント</b><div id="telemetryPreview" class="marketlog"></div></div></section>
+
+<section id="players" class="view legacy-view" style="display:none">
+  <div class="section-title"><h2>PLAYER LIST</h2><span class="small">自分 + AI探索者</span></div>
+
+  <div class="box profilebox">
+    <div>
+      <div class="small">YOUR PLAYER</div>
+      <div class="profile-name" id="profileName">PLAYER</div>
+      <div class="small" id="profileMeta"></div>
+    </div>
+    <button id="renameBtn">名前を変更</button>
+  </div>
+
+  <div class="box">
+    <table class="player-table">
+      <thead>
+        <tr><th>名前</th><th>種別</th><th>Lv</th><th>現在地</th><th>カード</th><th>資産</th><th>戦績</th></tr>
+      </thead>
+      <tbody id="playerTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+
+
+<section id="dungeon" class="view">
+  <div class="floor-head">
+    <div><h2>ISLAND DUNGEON</h2><div class="small">ランダム生成 / 帰還判断 / 未確定戦利品</div></div>
+    <div><span class="tag">FLOOR <span id="dFloor">1</span></span> <span class="tag" id="dRunState">ACTIVE</span></div>
+  </div>
+
+  <div class="dungeon-wrap">
+    <div>
+      <div id="dungeonMap" class="dungeon-map"></div>
+      <div class="box" style="margin-top:7px">
+        <b>探索モード</b>
+        <div class="row" style="margin-top:6px">
+          <button id="manualExploreBtn" class="primary" onclick="setExploreMode('manual')">手動探索</button>
+          <button id="autoExploreBtn" onclick="setExploreMode('auto')">自動探索</button>
+          <select id="autoExplorePolicy" onchange="onAutoPolicyChange()">
+            <option value="safe">安全重視</option>
+            <option value="loot">宝箱重視</option>
+            <option value="deep">深層重視</option>
+          </select>
+        </div>
+      </div>
+      <div class="dungeon-actions" id="manualExploreControls" style="margin-top:7px">
+        <button onclick="dMove(0,-1)">↑</button>
+        <button onclick="dMove(-1,0)">←</button>
+        <button onclick="dMove(1,0)">→</button>
+        <button onclick="dMove(0,1)">↓</button>
+        <button onclick="dWait()">待機</button>
+        <button class="gold" onclick="dReturn()">帰還</button>
+      </div>
+      <div class="row" id="autoExploreControls" style="display:none;margin-top:7px">
+        <button class="gold" id="autoExploreToggle" onclick="toggleAutoExplore()">AUTO START</button>
+        <button onclick="autoExploreStep()">1歩だけ</button>
+        <button onclick="dReturn()">帰還</button>
+        <span class="small" id="autoExploreStatus">停止中</span>
+      </div>
+    </div>
+
+    <div class="dungeon-side">
+      <div class="box">
+        <b>探索状況</b>
+        <div class="small">HP <span id="dHp"></span> / EN <span id="dEn"></span> / 深度 <span id="dDepth"></span></div>
+        <div class="progress"><i id="dHpBar"></i></div>
+      </div>
+
+      <div class="riskbox">
+        <b>持ち帰りリスク</b>
+        <div class="small">探索中に拾ったカードは未確定。倒れると多くを失います。帰還すれば確定。</div>
+      </div>
+
+      <div class="box">
+        <b>RUN BAG</b>
+        <div id="runBag" class="runbag"></div>
+      </div>
+
+      <div class="box">
+        <b>RELIC SKILLS</b>
+        <div class="small">所持カードの探索効果を使用</div>
+        <div class="row" style="margin-top:6px">
+          <button onclick="useDungeonSkill('vision')">透視</button>
+          <button onclick="useDungeonSkill('return')">脱出</button>
+          <button onclick="useDungeonSkill('seal')">封印</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <b>EVENT</b>
+        <div id="dungeonLog" class="small">入口に立っている。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cleanCards" class="view">
+  <div class="section-title"><h2>CARDS</h2><span class="small"><span id="cleanCardCount">0</span>/100</span></div>
+  <div class="kpi-strip">
+    <div class="kpi-mini"><b id="cleanOwned">0</b><span>指定</span></div>
+    <div class="kpi-mini"><b id="cleanFree">0</b><span>重複</span></div>
+    <div class="kpi-mini"><b id="cleanS">0</b><span>S RANK</span></div>
+    <div class="kpi-mini"><b id="cleanA">0</b><span>A RANK</span></div>
+  </div>
+  <div id="cleanCardGrid" class="compact-card-grid"></div>
+</section>
+
+<section id="cleanPlayers" class="view">
+  <div class="section-title"><h2>PLAYERS</h2><span class="small">YOU + AI</span></div>
+  <div class="box profilebox">
+    <div><div class="small">YOUR PLAYER</div><div class="profile-name" id="cleanProfileName">PLAYER</div><div class="small" id="cleanProfileMeta"></div></div>
+    <button onclick="openNameModal(false)">名前変更</button>
+  </div>
+  <div id="cleanPlayerList"></div>
+</section>
+
+<section id="cleanMarket" class="view">
+  <div class="section-title"><h2>MARKET</h2><span class="small">SHOP / AUCTION / 投資</span></div>
+  <div class="action-primary">
+    <button onclick="showLegacySection('shop')">ショップを開く</button>
+    <button onclick="showLegacySection('shop');setTimeout(()=>document.getElementById('auctionName')?.scrollIntoView({behavior:'smooth'}),50)">オークション</button>
+  </div>
+  <div class="box">
+    <b>現在の市場</b>
+    <div class="small" id="cleanMarketSummary"></div>
+  </div>
+  <div class="box">
+    <b>注目カード</b>
+    <div id="cleanMarketCards" class="compact-card-grid" style="margin-top:7px"></div>
+  </div>
+</section>
+
+<section id="cleanMenu" class="view">
+  <div class="section-title"><h2>MENU</h2><span class="small">設定・分析・保存</span></div>
+  <div class="menu-list">
+    <div class="menu-item"><div><b>遊び方</b><div class="small">チュートリアルを再表示</div></div><button onclick="showTutorial(0)">開く</button></div>
+    <div class="menu-item"><div><b>分析</b><div class="small">プレイログとエクスポート</div></div><button onclick="showLegacySection('analytics')">開く</button></div>
+    <div class="menu-item"><div><b>エラーログ</b><div class="small">Androidでは表示＋コピー、PCでは保存</div></div><button onclick="exportErrorLogJSON()">出力</button></div>
+    <div class="menu-item"><div><b>手動セーブ</b><div class="small" id="cleanSaveStatus">AUTO SAVE ON</div></div><button onclick="save(true)">保存</button></div>
+    <div class="menu-item"><div><b>ストーリー</b><div class="small">進行状況を確認</div></div><button onclick="showLegacySection('story')">開く</button></div>
+    <div class="menu-item"><div><b>設定/リセット</b><div class="small">進行初期化</div></div><button class="danger" onclick="if(confirm('初期化しますか？')){localStorage.removeItem(KEY);location.reload()}">RESET</button></div>
+  </div>
+</section>
+
+</main>
+<aside class="panel"><div class="section-title"><h2>EVENT LOG</h2><span class="small">latest first</span></div><div id="log" class="log"></div><div class="box"><b>PLAYER</b><div class="small">EXP <span id="exp"></span></div><div class="progress"><i id="expbar"></i></div><div class="small" style="margin-top:7px">ATK <b id="atk"></b> / DEF <b id="def"></b> / 勝 <b id="wins"></b> / 敗 <b id="losses"></b> / 交換 <b id="trades"></b></div></div><div class="box"><b>100 CARD RULE</b><div class="small">指定100種。カードごとに探索・イベント・勝利・周回・収集数・特殊条件のいずれかを要求。</div></div></aside>
+</div>
+</div>
+
+
+
+<div class="name-modal" id="nameModal">
+  <div class="name-box">
+    <h2>プレイヤー名</h2>
+    <div class="small">1〜16文字。あとからいつでも変更できます。</div>
+    <input id="nameInput" maxlength="16" placeholder="PLAYER">
+    <div class="row" style="margin-top:10px">
+      <button id="nameSave" class="primary">決定</button>
+      <button id="nameCancel">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<div class="tutorial" id="tutorial">
+  <div class="tutorialbox">
+    <div class="section-title"><h2>FIRST GUIDE</h2><span class="small" id="tutorialCount">1 / 8</span></div>
+    <div class="tutorialprogress" id="tutorialProgress"></div>
+
+    <div class="tutorialstep active" data-step="0">
+      <h3>1. 島でやること</h3>
+      <p>RELIC ISLANDの目標は、島を巡って<strong>指定カード100種</strong>を集めることです。カードは探索、ダンジョン、街イベント、ショップ、AI探索者との戦闘や交換で手に入ります。</p>
+      <div class="tip">最初の小目標：指定カードを5種集める。迷ったら画面上部の「次にやること」を見ます。</div>
+    </div>
+
+    <div class="tutorialstep" data-step="1">
+      <h3>2. まず街を見る</h3>
+      <p>WORLDでは現在地の街、入れるダンジョン、街イベント、宿屋、市場、カード一覧へ移動できます。マップ上の街は、必要レベルを満たすと移動できるようになります。</p>
+      <div class="tip">街ごとの「取得条件」には、その場所で狙いやすいカードのヒントが出ます。</div>
+      <div class="tutorialactions"><button data-tutorial-action="world">WORLDへ</button><button data-tutorial-action="event">街イベントを試す</button></div>
+    </div>
+
+    <div class="tutorialstep" data-step="2">
+      <h3>3. ダンジョンで拾って帰る</h3>
+      <p><strong>ダンジョンへ</strong>を押すと探索ランが始まります。中で拾ったカードは未確定戦利品です。倒れる前に<strong>帰還</strong>すると、カードとコインを正式に持ち帰れます。</p>
+      <div class="tip">深追いは危険です。RUN HPやRUN ENが減ってきたら帰還するのが堅実です。</div>
+      <div class="tutorialactions"><button data-tutorial-action="dungeon">ダンジョン入口へ</button></div>
+    </div>
+
+    <div class="tutorialstep" data-step="3">
+      <h3>4. カードの見方</h3>
+      <p>カード画面では、指定カードの所持状況と取得条件を確認できます。すでに持っている指定カードは指定ポケットへ、重複分はフリーポケットへ入ります。</p>
+      <div class="tip">重複カードは交換材料にも売却資金にもなります。余りもちゃんと価値があります。</div>
+      <div class="tutorialactions"><button data-tutorial-action="cards">カードを見る</button></div>
+    </div>
+
+    <div class="tutorialstep" data-step="4">
+      <h3>5. AI探索者を使う</h3>
+      <p>プレイヤー画面ではAI探索者の位置、カード、性格を確認できます。<strong>戦う</strong>でカードを奪えることがあり、<strong>交換</strong>では自分の重複カードと相手のカードを選んで提案できます。</p>
+      <div class="tip">オンライン相手がいなくても、一人用の交換と争奪が成立します。</div>
+      <div class="tutorialactions"><button data-tutorial-action="players">プレイヤーを見る</button></div>
+    </div>
+
+    <div class="tutorialstep" data-step="5">
+      <h3>6. 市場とショップ</h3>
+      <p>市場ではカードや探索補助を買えます。重複した指定カードは売却できます。価格は日や需給で動くので、余ったカードを資金にして探索を伸ばします。</p>
+      <div class="tip">序盤は回復や探索補助を買いすぎず、宿屋代と入札資金を少し残しておくと安定します。</div>
+      <div class="tutorialactions"><button data-tutorial-action="market">市場へ</button></div>
+    </div>
+
+    <div class="tutorialstep" data-step="6">
+      <h3>7. 成長と解放</h3>
+      <p>探索、イベント、戦闘でEXPを稼ぐとレベルアップします。レベルが上がると霧森、古代王都、深海神殿、天空庭園などの街が解放され、狙えるカードも増えます。</p>
+      <div class="tip">宿屋はHPとENERGYの立て直し、世界を進めるボタンは日替わり要素の更新に使います。</div>
+    </div>
+
+    <div class="tutorialstep" data-step="7">
+      <h3>8. 最終目標</h3>
+      <p>STORYの章を進め、天空庭園へ到達し、島の守護者を倒します。その後も指定カード100種コンプリートを目指します。</p>
+      <div class="tip">この案内は「遊び方」からいつでも再表示できます。まずはダンジョンで数枚拾って、無理せず帰還してみましょう。</div>
+      <div class="tutorialactions"><button data-tutorial-action="start">WORLDで開始</button></div>
+    </div>
+
+    <div class="tutorialnav">
+      <button id="tutorialPrev">戻る</button>
+      <div class="row">
+        <button id="tutorialSkip">閉じる</button>
+        <button id="tutorialNext" class="primary">次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="combat" id="combat"><div class="combatbox">
+  <div class="section-title"><h2>TACTICAL BATTLE</h2><button id="closeCombat" onclick="foldBattle()">FOLD / 確実に逃走</button></div>
+  <div class="fighters">
+    <div class="fighter"><b id="battlePlayerName">YOU</b><div class="small">Lv.<span id="cplv"></span> / HP <span id="cpHp"></span> / EN <span id="battleEnergy"></span></div></div>
+    <div class="vs">VS</div>
+    <div class="fighter"><b id="enemyName"></b><div class="small">Lv.<span id="enlv"></span> / HP <span id="enemyHp"></span></div></div>
+  </div>
+
+  <div class="tactical-grid">
+    <div class="intent-box">
+      <b>READ — 敵の次行動予測</b>
+      <div class="small">確率は完全情報ではありません。レベルではなく読みで逆転できます。</div>
+      <div class="intent-bars" id="intentBars"></div>
+    </div>
+    <div class="hand-box">
+      <b>ENERGY</b>
+      <div class="energy-pips" id="energyPips"></div>
+      <div class="small">強行動ほどENERGY消費。毎ターン1回復。</div>
+    </div>
+  </div>
+
+  <div class="hand-box" style="margin-top:8px">
+    <b>HAND — 5枚</b>
+    <div class="hand" id="battleHand"></div>
+  </div>
+
+  <div class="battle-message" id="battleResult">敵があらわれた！</div><button id="battleCloseBtn" class="primary" onclick="closeFinishedBattle()" style="display:none;width:100%;margin-top:8px;min-height:46px">戦闘終了 / 戻る</button><div class="small" id="battleHint">ENERGYが1以上あれば、攻撃・防御・ブラフ・READが使用可能。</div>
+
+  <div class="battle-choice" id="battleActions">
+    <button class="primary" onclick="tacticalAction('attack')">攻撃</button>
+    <button onclick="tacticalAction('guard')">防御</button>
+    <button onclick="tacticalAction('counter')">カウンター</button>
+    <button onclick="tacticalAction('steal')">盗む</button>
+    <button onclick="tacticalAction('bluff')">ブラフ</button>
+    <button onclick="tacticalAction('read')">READ強化</button><button onclick="tacticalAction('escape')">にげる</button>
+    <select id="autoStrategy">
+      <option value="safe">安全重視</option>
+      <option value="rush">速攻</option>
+      <option value="save">カード節約</option>
+      <option value="steal">収奪重視</option>
+    </select>
+    <button class="gold" id="autoBattleBtn" onclick="toggleAutoBattle()">AUTO</button>
+  </div>
+  <div class="tactical-note">相手の強攻撃をカウンターできれば格上にも大ダメージ。ブラフは相手の読みを崩します。</div>
+</div></div>
+
+<script>
+const ERROR_KEY="relic_island_error_log_v2";
+function readErrorLog(){
+  try{return JSON.parse(localStorage.getItem(ERROR_KEY)||"[]")}catch(e){return[]}
+}
+function pushErrorLog(entry){
+  try{
+    let a=readErrorLog();
+    a.push({ts:new Date().toISOString(),url:location.href,...entry});
+    if(a.length>500)a=a.slice(-500);
+    localStorage.setItem(ERROR_KEY,JSON.stringify(a));
+    updateErrorBadge();
+  }catch(_){}
+}
+function updateErrorBadge(){
+  let el=document.getElementById("errorCount");
+  if(el)el.textContent=readErrorLog().length;
+}
+window.addEventListener("error",function(e){
+  pushErrorLog({type:"error",message:e.message||"JavaScript error",file:e.filename||"",line:e.lineno||0,col:e.colno||0,stack:e.error?.stack||""});
+  var el=document.getElementById("runtimeError");
+  if(el){el.style.display="block";el.textContent="ERROR: "+(e.message||"JavaScript error")+" @ line "+(e.lineno||"?");}
+});
+window.addEventListener("unhandledrejection",function(e){
+  let r=e.reason;
+  pushErrorLog({type:"unhandledrejection",message:String(r?.message||r||"Promise rejection"),stack:r?.stack||""});
+});
+
+const SPEC=[{"id": 1, "name": "月影の羅針盤", "rank": "S", "town": 0, "cond": 0, "condText": "探索で発見"}, {"id": 2, "name": "王都の種", "rank": "S", "town": 1, "cond": 1, "condText": "街イベント成功"}, {"id": 3, "name": "虹晶の砂", "rank": "S", "town": 2, "cond": 2, "condText": "ライバルに勝利"}, {"id": 4, "name": "風読みの卵", "rank": "S", "town": 3, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 5, "name": "深海の王冠", "rank": "S", "town": 4, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 6, "name": "竜骨の書", "rank": "A", "town": 5, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 7, "name": "古代の果実", "rank": "A", "town": 6, "cond": 0, "condText": "探索で発見"}, {"id": 8, "name": "囁きの欠片", "rank": "A", "town": 7, "cond": 1, "condText": "街イベント成功"}, {"id": 9, "name": "紅蓮の琥珀", "rank": "A", "town": 0, "cond": 2, "condText": "ライバルに勝利"}, {"id": 10, "name": "砂時計の樹液", "rank": "A", "town": 1, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 11, "name": "白銀の楽譜", "rank": "A", "town": 2, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 12, "name": "旅人の腕輪", "rank": "A", "town": 3, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 13, "name": "霧森の青珠", "rank": "A", "town": 4, "cond": 0, "condText": "探索で発見"}, {"id": 14, "name": "石工の黒パン", "rank": "A", "town": 5, "cond": 1, "condText": "街イベント成功"}, {"id": 15, "name": "星降りの指輪", "rank": "A", "town": 6, "cond": 2, "condText": "ライバルに勝利"}, {"id": 16, "name": "潮騒の石", "rank": "A", "town": 7, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 17, "name": "古樹の鏡", "rank": "A", "town": 0, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 18, "name": "火竜の地図", "rank": "A", "town": 1, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 19, "name": "沈没の銀貨", "rank": "A", "town": 2, "cond": 0, "condText": "探索で発見"}, {"id": 20, "name": "王家のノミ", "rank": "A", "town": 3, "cond": 1, "condText": "街イベント成功"}, {"id": 21, "name": "砂漠の尾", "rank": "B", "town": 4, "cond": 2, "condText": "ライバルに勝利"}, {"id": 22, "name": "雷鳥の布", "rank": "B", "town": 5, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 23, "name": "影縫いの鐘", "rank": "B", "town": 6, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 24, "name": "黄金の封印鍵", "rank": "B", "town": 7, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 25, "name": "眠らずの鉱石", "rank": "B", "town": 0, "cond": 0, "condText": "探索で発見"}, {"id": 26, "name": "幻灯の瓶", "rank": "B", "town": 1, "cond": 1, "condText": "街イベント成功"}, {"id": 27, "name": "海鳴りの糸", "rank": "B", "town": 2, "cond": 2, "condText": "ライバルに勝利"}, {"id": 28, "name": "空渡りの水晶", "rank": "B", "town": 3, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 29, "name": "黒曜の紋章", "rank": "B", "town": 4, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 30, "name": "記憶の羽根", "rank": "B", "town": 5, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 31, "name": "蒼天の鱗", "rank": "B", "town": 6, "cond": 0, "condText": "探索で発見"}, {"id": 32, "name": "黄昏の煤", "rank": "B", "town": 7, "cond": 1, "condText": "街イベント成功"}, {"id": 33, "name": "黎明の花", "rank": "B", "town": 0, "cond": 2, "condText": "ライバルに勝利"}, {"id": 34, "name": "夢見の仮面", "rank": "B", "town": 1, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 35, "name": "氷河の剣片", "rank": "B", "town": 2, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 36, "name": "雷鳴の首飾り", "rank": "B", "town": 3, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 37, "name": "翠玉の薬草", "rank": "B", "town": 4, "cond": 0, "condText": "探索で発見"}, {"id": 38, "name": "夜光の記章", "rank": "B", "town": 5, "cond": 1, "condText": "街イベント成功"}, {"id": 39, "name": "鉄壁の貝", "rank": "B", "town": 6, "cond": 2, "condText": "ライバルに勝利"}, {"id": 40, "name": "流星の杯", "rank": "B", "town": 7, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 41, "name": "月影の羅針盤", "rank": "B", "town": 0, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 42, "name": "王都の種", "rank": "B", "town": 1, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 43, "name": "虹晶の砂", "rank": "B", "town": 2, "cond": 0, "condText": "探索で発見"}, {"id": 44, "name": "風読みの卵", "rank": "B", "town": 3, "cond": 1, "condText": "街イベント成功"}, {"id": 45, "name": "深海の王冠", "rank": "B", "town": 4, "cond": 2, "condText": "ライバルに勝利"}, {"id": 46, "name": "竜骨の書", "rank": "B", "town": 5, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 47, "name": "古代の果実", "rank": "B", "town": 6, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 48, "name": "囁きの欠片", "rank": "B", "town": 7, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 49, "name": "紅蓮の琥珀", "rank": "B", "town": 0, "cond": 0, "condText": "探索で発見"}, {"id": 50, "name": "砂時計の樹液", "rank": "B", "town": 1, "cond": 1, "condText": "街イベント成功"}, {"id": 51, "name": "白銀の楽譜", "rank": "C", "town": 2, "cond": 2, "condText": "ライバルに勝利"}, {"id": 52, "name": "旅人の腕輪", "rank": "C", "town": 3, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 53, "name": "霧森の青珠", "rank": "C", "town": 4, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 54, "name": "石工の黒パン", "rank": "C", "town": 5, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 55, "name": "星降りの指輪", "rank": "C", "town": 6, "cond": 0, "condText": "探索で発見"}, {"id": 56, "name": "潮騒の石", "rank": "C", "town": 7, "cond": 1, "condText": "街イベント成功"}, {"id": 57, "name": "古樹の鏡", "rank": "C", "town": 0, "cond": 2, "condText": "ライバルに勝利"}, {"id": 58, "name": "火竜の地図", "rank": "C", "town": 1, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 59, "name": "沈没の銀貨", "rank": "C", "town": 2, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 60, "name": "王家のノミ", "rank": "C", "town": 3, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 61, "name": "砂漠の尾", "rank": "C", "town": 4, "cond": 0, "condText": "探索で発見"}, {"id": 62, "name": "雷鳥の布", "rank": "C", "town": 5, "cond": 1, "condText": "街イベント成功"}, {"id": 63, "name": "影縫いの鐘", "rank": "C", "town": 6, "cond": 2, "condText": "ライバルに勝利"}, {"id": 64, "name": "黄金の封印鍵", "rank": "C", "town": 7, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 65, "name": "眠らずの鉱石", "rank": "C", "town": 0, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 66, "name": "幻灯の瓶", "rank": "C", "town": 1, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 67, "name": "海鳴りの糸", "rank": "C", "town": 2, "cond": 0, "condText": "探索で発見"}, {"id": 68, "name": "空渡りの水晶", "rank": "C", "town": 3, "cond": 1, "condText": "街イベント成功"}, {"id": 69, "name": "黒曜の紋章", "rank": "C", "town": 4, "cond": 2, "condText": "ライバルに勝利"}, {"id": 70, "name": "記憶の羽根", "rank": "C", "town": 5, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 71, "name": "蒼天の鱗", "rank": "C", "town": 6, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 72, "name": "黄昏の煤", "rank": "C", "town": 7, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 73, "name": "黎明の花", "rank": "C", "town": 0, "cond": 0, "condText": "探索で発見"}, {"id": 74, "name": "夢見の仮面", "rank": "C", "town": 1, "cond": 1, "condText": "街イベント成功"}, {"id": 75, "name": "氷河の剣片", "rank": "C", "town": 2, "cond": 2, "condText": "ライバルに勝利"}, {"id": 76, "name": "雷鳴の首飾り", "rank": "C", "town": 3, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 77, "name": "翠玉の薬草", "rank": "C", "town": 4, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 78, "name": "夜光の記章", "rank": "C", "town": 5, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 79, "name": "鉄壁の貝", "rank": "C", "town": 6, "cond": 0, "condText": "探索で発見"}, {"id": 80, "name": "流星の杯", "rank": "C", "town": 7, "cond": 1, "condText": "街イベント成功"}, {"id": 81, "name": "月影の羅針盤", "rank": "C", "town": 0, "cond": 2, "condText": "ライバルに勝利"}, {"id": 82, "name": "王都の種", "rank": "C", "town": 1, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 83, "name": "虹晶の砂", "rank": "C", "town": 2, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 84, "name": "風読みの卵", "rank": "C", "town": 3, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 85, "name": "深海の王冠", "rank": "C", "town": 4, "cond": 0, "condText": "探索で発見"}, {"id": 86, "name": "竜骨の書", "rank": "C", "town": 5, "cond": 1, "condText": "街イベント成功"}, {"id": 87, "name": "古代の果実", "rank": "C", "town": 6, "cond": 2, "condText": "ライバルに勝利"}, {"id": 88, "name": "囁きの欠片", "rank": "C", "town": 7, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 89, "name": "紅蓮の琥珀", "rank": "C", "town": 0, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 90, "name": "砂時計の樹液", "rank": "C", "town": 1, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 91, "name": "白銀の楽譜", "rank": "C", "town": 2, "cond": 0, "condText": "探索で発見"}, {"id": 92, "name": "旅人の腕輪", "rank": "C", "town": 3, "cond": 1, "condText": "街イベント成功"}, {"id": 93, "name": "霧森の青珠", "rank": "C", "town": 4, "cond": 2, "condText": "ライバルに勝利"}, {"id": 94, "name": "石工の黒パン", "rank": "C", "town": 5, "cond": 3, "condText": "同じ街を3回探索"}, {"id": 95, "name": "星降りの指輪", "rank": "C", "town": 6, "cond": 4, "condText": "指定カードを一定数集める"}, {"id": 96, "name": "潮騒の石", "rank": "C", "town": 7, "cond": 5, "condText": "ボス/特殊イベント"}, {"id": 97, "name": "古樹の鏡", "rank": "C", "town": 0, "cond": 0, "condText": "探索で発見"}, {"id": 98, "name": "火竜の地図", "rank": "C", "town": 1, "cond": 1, "condText": "街イベント成功"}, {"id": 99, "name": "沈没の銀貨", "rank": "C", "town": 2, "cond": 2, "condText": "ライバルに勝利"}, {"id": 100, "name": "王家のノミ", "rank": "C", "town": 3, "cond": 3, "condText": "同じ街を3回探索"}];
+
+const EFFECT_ARCHETYPES=[
+  ["strike","攻撃","戦闘中に追加ダメージを与える"],
+  ["pierce","攻撃","敵の防御を一部無視して攻撃する"],
+  ["guard","防御","次に受けるダメージを軽減する"],
+  ["heal","回復","戦闘中にHPを回復する"],
+  ["steal_boost","収奪","この戦闘中の盗み成功率を上げる"],
+  ["rare_steal","収奪","盗みに成功したとき高ランクカードを優先する"],
+  ["scout","探索","次の探索で高ランクカード出現率を上げる"],
+  ["energy","探索","ENERGYを回復する"],
+  ["shop_discount","経済","次のSHOP購入価格を割引する"],
+  ["sell_boost","経済","次のカード売却価格を上げる"],
+  ["auction","経済","次のオークション入札を有利にする"],
+  ["escape","移動","戦闘から高確率で離脱する"],
+  ["double_hit","攻撃","2回攻撃する"],
+  ["weaken","妨害","敵ATKを一時的に下げる"],
+  ["stun","妨害","確率で敵の次行動を封じる"],
+  ["counter","防御","次に攻撃を受けたとき反撃する"],
+  ["market_read","経済","市場の需給情報を有利に読む"],
+  ["copy","特殊","敵が最後に使った戦術を模倣する"],
+  ["revive","特殊","戦闘不能時に1度だけHPを回復する"],
+  ["loot","探索","次の戦闘勝利時の戦利品率を上げる"],
+  ["boss","特殊","ボスへの与ダメージを上げる"]
+];
+SPEC.forEach((c,i)=>{
+  let e=EFFECT_ARCHETYPES[i%EFFECT_ARCHETYPES.length];
+  let power=1+Math.floor(i/20);
+  c.effectType=e[0];
+  c.effectCategory=e[1];
+  c.effectPower=power;
+  c.effectText=e[2]+"（効果Lv."+power+"）";
+  c.cooldown=(c.rank==="S"?4:c.rank==="A"?3:c.rank==="B"?2:1);
+});
+
+const T=[["港町リヴァ",1,"開始地点。交易と釣り。",50,78],["霧森エルム",2,"採集と迷路。",29,62],["紅蓮峡谷ヴァル",4,"火山と鉱山。",72,62],["古代王都セイル",6,"謎解きと交換。",50,46],["深海神殿ノア",8,"希少カードの海底遺跡。",22,38],["月影塔ルナ",10,"終盤探索者が集まる塔。",78,38],["砂都カディス",12,"競売と追跡戦。",34,20],["天空庭園アリア",15,"島の最深部。",66,18]].map(x=>({name:x[0],lv:x[1],desc:x[2],x:x[3],y:x[4]}));
+const STORY=[["入島",s=>s.sc>=5,"指定5種"],["交渉",s=>s.trades>=2,"交換2回"],["争奪戦",s=>s.wins>=5,"対戦5勝"],["中盤到達",s=>s.sc>=25&&s.lv>=8,"指定25種 + Lv8"],["月影塔",s=>s.sc>=50&&s.lv>=10,"指定50種 + Lv10"],["天空庭園",s=>s.lv>=15,"Lv16到達"],["島の守護者",s=>s.boss,"最終ボス撃破"],["完全制覇",s=>s.sc>=100,"指定100種"]];
+let NPCS=[["Mira",3,0,10,"friendly","collector"],["Dorn",5,2,14,"aggressive","hunter"],["Sena",7,3,18,"trader","arbitrage"],["Rook",9,4,22,"cautious","value"],["Vega",11,5,26,"elite","momentum"],["Nox",13,6,30,"hostile","speculator"],["Iris",16,7,36,"master","balanced"]].map((x,i)=>({name:x[0],lv:x[1],town:x[2],atk:x[3],mood:x[4],strategy:x[5],cash:450+i*220,cards:[i+1,i+9,i+17]}));
+const KEY="relic_island_v5";let S={lv:1,exp:0,hp:100,en:12,coin:150,atk:8,def:5,wins:0,losses:0,trades:0,town:0,day:1,specified:{},free:{},log:[],explores:{},boss:false,tutorialSeen:false,trial:{startedDungeon:false,returned:false,viewedCards:false,townEvent:false,firstReturnReward:false,completed:false,completionShown:false},shopStock:[],shopDay:0,boost:{luck:0,shield:0,energyCap:0},marketSeed:1,marketEvents:[],auction:null,auctionDay:0,market:{},portfolio:{},marketHistory:{},telemetry:[],telemetryMeta:{sessionId:"",sessionStart:0,lastActive:0,totalActiveMs:0,version:"v18.12-status-sync"},autosave:{enabled:true,last:0},playerName:""};
+const cdef=id=>SPEC.find(x=>x.id==id), choice=a=>a[Math.floor(Math.random()*a.length)], rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, sc=()=>Object.keys(S.specified).length, fc=()=>Object.values(S.free).reduce((a,b)=>a+b,0), need=()=>55+(S.lv-1)*42;
+
+
+function currentPlayerName(){
+  return (S.playerName&&String(S.playerName).trim())||"PLAYER";
+}
+function openNameModal(force=false){
+  let m=document.getElementById("nameModal");
+  let input=document.getElementById("nameInput");
+  input.value=S.playerName||"";
+  m.classList.add("show");
+  if(force)document.getElementById("nameCancel").style.display="none";
+  else document.getElementById("nameCancel").style.display="";
+  setTimeout(()=>input.focus(),50);
+}
+function savePlayerName(){
+  let input=document.getElementById("nameInput");
+  let name=(input.value||"").trim().replace(/\s+/g," ");
+  let shouldShowTutorial=!S.tutorialSeen;
+  if(!name)name="PLAYER";
+  S.playerName=name.slice(0,16);
+  track("player_rename",{source:S.playerName});
+  document.getElementById("nameModal").classList.remove("show");
+  autosaveNow("player_rename");
+  render();
+  if(shouldShowTutorial)setTimeout(()=>showTutorial(0),120);
+}
+function renderPlayers(){
+  let name=currentPlayerName();
+  document.getElementById("profileName").textContent=name;
+  document.getElementById("profileMeta").textContent=
+    "Lv."+S.lv+" / "+T[S.town].name+" / 指定 "+sc()+"/100 / "+S.coin+"C";
+
+  let rows=[
+    {
+      name, type:"YOU", lv:S.lv, town:T[S.town].name,
+      cards:sc()+fc(), asset:S.coin,
+      record:S.wins+"勝 "+S.losses+"敗"
+    },
+    ...NPCS.map(n=>({
+      name:n.name, type:"AI", lv:n.lv, town:T[n.town].name,
+      cards:n.cards.length, asset:Math.round(n.cash||0),
+      record:"—"
+    }))
+  ];
+  rows.sort((a,b)=>b.lv-a.lv);
+  document.getElementById("playerTableBody").innerHTML=rows.map(r=>
+    "<tr><td><b>"+r.name+"</b></td><td>"+r.type+"</td><td>"+r.lv+"</td><td>"+r.town+"</td><td>"+r.cards+"</td><td>"+r.asset+"C</td><td>"+r.record+"</td></tr>"
+  ).join("");
+}
+
+function updateAutosaveStatus(){
+  let el=document.getElementById("autosaveStatus");
+  if(!el)return;
+  if(!S.autosave||!S.autosave.last){el.textContent="AUTO SAVE: ON";return}
+  let d=new Date(S.autosave.last);
+  el.textContent="AUTO SAVE: "+d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function autosaveNow(reason="interval"){
+  if(S.autosave && S.autosave.enabled===false)return;
+  track("autosave",{source:reason});
+  save(false);
+}
+function startAutosave(){
+  if(!S.autosave)S.autosave={enabled:true,last:0};
+  updateAutosaveStatus();
+  setInterval(()=>autosaveNow("interval"),30000);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden")autosaveNow("visibility_hidden");
+  });
+  window.addEventListener("beforeunload",()=>autosaveNow("beforeunload"));
+}
+
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x){S={...S,...x.S};NPCS=x.NPCS||NPCS}}catch(e){}}
+function save(m=false){
+  if(!S.autosave)S.autosave={enabled:true,last:0};
+  S.autosave.last=Date.now();
+  localStorage.setItem(KEY,JSON.stringify({S,NPCS}));
+  updateAutosaveStatus();
+  if(m)log("セーブしました。","accent");
+}
+function log(m,c=""){S.log.push({t:new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}),m,c});if(S.log.length>180)S.log.shift();renderLog()}
+function xp(n){S.exp+=n;while(S.exp>=need()){S.exp-=need();S.lv++;S.atk+=2;S.def++;S.hp=Math.min(100,S.hp+20);log("LEVEL UP → Lv."+S.lv,"good")}}
+function addFree(id){S.free[id]=(S.free[id]||0)+1}
+function removeFree(id){if(!S.free[id])return false;if(--S.free[id]<=0)delete S.free[id];return true}
+function obtain(id){let c=cdef(id);if(!c)return;if(!S.specified[id]){S.specified[id]=1;track("card_obtain",{cardId:id,rank:c.rank,source:"specified_new"});log("指定登録："+c.name,"good")}else{addFree(id);track("card_obtain",{cardId:id,rank:c.rank,source:"duplicate"});log("重複："+c.name+" → FREE","accent")}checkTrialCompletion()}
+function pool(t){return SPEC.filter(c=>c.town===t)}
+function condOK(c){let ex=S.explores[S.town]||0;if(c.cond===0)return true;if(c.cond===1)return false;if(c.cond===2)return S.wins>=2;if(c.cond===3)return ex>=3;if(c.cond===4)return sc()>=Math.min(80,Math.max(5,Math.floor(c.id*.45)));if(c.cond===5)return S.boss||S.lv>=15;return true}
+function tick(manual=false){S.day++;NPCS.forEach(n=>{if(Math.random()<.72)n.town=Math.max(0,Math.min(7,n.town+choice([-1,0,1])));if(Math.random()<.66){let p=pool(n.town);if(p.length){let id=choice(p).id;if(!n.cards.includes(id))n.cards.push(id);if(n.cards.length>8)n.cards.shift()}}if(Math.random()<.18)n.lv++});updateMarketOneDay();npcMarketActions();if(manual)log("世界進行：AI探索者・需給・価格が更新。","violet")}
+function explore(){let t=T[S.town];track("explore",{source:"world",target:S.town});if(S.lv<t.lv)return log("Lv."+t.lv+"必要。","warn");if(S.en<=0)return log("ENERGY不足。","warn");S.en--;S.explores[S.town]=(S.explores[S.town]||0)+1;let p=pool(S.town).filter(condOK),r=Math.random();if(S.boost?.luck>0){S.boost.luck--;let hi=p.filter(c=>c.rank==="S"||c.rank==="A");if(hi.length)p=hi;r=Math.min(r,0.35);}if(r<.56&&p.length){obtain(choice(p).id);xp(10)}else if(r<.72){let c=rand(14,42)+S.town*4;S.coin+=c;log(c+"C発見。","good")}else if(r<.92){let ns=NPCS.filter(n=>n.town===S.town);ns.length?battle(choice(ns)):log("探索者の痕跡のみ。","warn")}else{let d=rand(6,16);S.hp=Math.max(0,S.hp-d);log("罠："+d+"ダメージ。","bad")}tick();save();render()}
+function showTownEvent(title,story,result,cls=""){
+  document.getElementById("townEventTitle").textContent=title;
+  document.getElementById("townEventStory").textContent=story;
+  let r=document.getElementById("townEventResult");
+  r.className=cls;
+  r.innerHTML=result;
+  document.getElementById("townEventDrawer").classList.add("show");
+}
+function closeTownEvent(){
+  document.getElementById("townEventDrawer").classList.remove("show");
+  syncStatusUI();
+  render();
+  checkTrialCompletion();
+}
+function townEvent(){
+  let t=T[S.town];
+  track("town_event",{target:S.town});
+  markTrial("townEvent");
+
+  const events=[
+    {
+      title:"路地裏のカード商",
+      story:"薄暗い路地で、フードを被った商人が声をかけてきた。\n「表には出せないカードがある。運が良ければ掘り出し物だ」",
+      run:()=>{
+        let cost=40;
+        if(S.coin<cost)return {result:"所持金が足りず、商人は去っていった。",cls:"event-negative"};
+        S.coin-=cost;
+        let c=choice(pool(S.town).length?pool(S.town):SPEC);
+        obtain(c.id);
+        return {result:"<b>"+cost+"C</b> 支払い、<b>"+c.name+"</b> を入手した。",cls:"event-special"};
+      }
+    },
+    {
+      title:"迷子の探索者",
+      story:"広場で新人探索者が困っている。\n地図をなくし、宿にも戻れないらしい。あなたは少し時間を使って案内した。",
+      run:()=>{
+        let gain=rand(20,55);
+        S.coin+=gain;
+        xp(5);
+        return {result:"謝礼として <b>+"+gain+"C</b>。さらに <b>EXP +5</b>。",cls:"event-positive"};
+      }
+    },
+    {
+      title:"怪しい屋台",
+      story:"香辛料の匂いが漂う屋台で、店主が妙な料理を勧めてきた。\n「探索者向けの特製料理だ。身体が軽くなるぞ」",
+      run:()=>{
+        if(Math.random()<.55){
+          S.en=Math.min(12+(S.boost?.energyCap||0),S.en+4);
+          return {result:"料理は当たりだった。<b>ENERGY +4</b>。",cls:"event-positive"};
+        }else{
+          let d=rand(5,12);
+          S.hp=Math.max(1,S.hp-d);
+          return {result:"腹の調子が悪くなった。<b>HP -"+d+"</b>。",cls:"event-negative"};
+        }
+      }
+    },
+    {
+      title:"市場の噂",
+      story:"酒場で商人たちが価格の話をしている。\nどうやら一部のカードが近いうちに値動きしそうだ。",
+      run:()=>{
+        S.boost.marketRead=(S.boost.marketRead||0)+1;
+        return {result:"次の市場確認で情報優位を得る。<b>市場分析ボーナス +1</b>。",cls:"event-special"};
+      }
+    },
+    {
+      title:"スリの気配",
+      story:"人混みを抜けた瞬間、腰のポーチが軽くなったことに気づいた。\n振り返ると、小柄な影が路地へ消えていく。",
+      run:()=>{
+        let loss=Math.min(S.coin,rand(15,45));
+        S.coin-=loss;
+        return {result:"追いつけなかった。<b>"+loss+"Cを失った</b>。",cls:"event-negative"};
+      }
+    },
+    {
+      title:"古い祠",
+      story:"街外れに小さな祠を見つけた。\n祭壇には誰かが残したカードの欠片が置かれている。",
+      run:()=>{
+        let candidates=pool(S.town).filter(c=>!S.specified[c.id]);
+        if(!candidates.length)candidates=SPEC.filter(c=>!S.specified[c.id]);
+        if(candidates.length&&Math.random()<.65){
+          let c=choice(candidates);obtain(c.id);
+          return {result:"欠片がカードへ変化した。<b>"+c.name+"</b> を入手。",cls:"event-special"};
+        }
+        xp(8);
+        return {result:"カードにはならなかったが、祠の碑文から知識を得た。<b>EXP +8</b>。",cls:"event-positive"};
+      }
+    }
+  ];
+
+  let ev=choice(events);
+  let before={hp:S.hp,en:S.en,coin:S.coin,lv:S.lv,cards:sc()};
+  let out=ev.run();
+  let after={hp:S.hp,en:S.en,coin:S.coin,lv:S.lv,cards:sc()};
+
+  track("town_event_result",{
+    title:ev.title,
+    hpDelta:after.hp-before.hp,
+    enDelta:after.en-before.en,
+    coinDelta:after.coin-before.coin,
+    cardDelta:after.cards-before.cards
+  });
+
+  save();
+  syncStatusUI();
+  showTownEvent(ev.title,ev.story,out.result,out.cls||"");
+}
+function rest(){if(S.coin<20)return log("コイン不足。","warn");S.coin-=20;S.en=Math.min(12+(S.boost?.energyCap||0),S.en+6);S.hp=Math.min(100,S.hp+20);tick();log("宿屋で休息。","accent");save();render()}
+
+let B=null;
+let AUTO_BATTLE=false;
+let AUTO_TIMER=null;
+
+const ACTIONS=["attack","guard","counter","steal","bluff","read"];
+const ACTION_LABEL={attack:"攻撃",guard:"防御",counter:"カウンター",steal:"盗む",bluff:"ブラフ",read:"READ",escape:"逃走"};
+const ACTION_COST={attack:1,guard:1,counter:2,steal:2,bluff:1,read:1,escape:0};
+
+function tacticalDeck(){
+  let ids=Object.keys(S.specified||{}).map(Number).filter(id=>cdef(id));
+  if(ids.length<5){
+    let fallback=SPEC.slice(0,5).map(c=>c.id);
+    ids=[...new Set([...ids,...fallback])];
+  }
+  return ids;
+}
+function drawHand(){
+  let deck=tacticalDeck().slice().sort(()=>Math.random()-.5);
+  return deck.slice(0,5);
+}
+function cardBattleRole(c){
+  if(!c)return "attack";
+  let t=c.effectType||"strike";
+  if(["guard","heal","revive","counter"].includes(t))return "guard";
+  if(["steal_boost","rare_steal"].includes(t))return "steal";
+  if(["weaken","stun","copy"].includes(t))return "counter";
+  if(["scout","market_read","auction","shop_discount","sell_boost"].includes(t))return "read";
+  return "attack";
+}
+function cardTacticalScore(c){
+  let base={S:5,A:4,B:3,C:2}[c.rank]||2;
+  return base+(c.effectPower||1);
+}
+function enemyIntentWeights(n){
+  let gap=n.lv-S.lv;
+  let w={attack:30,guard:16,counter:14,steal:12,bluff:14,read:14};
+  if(n.mood==="aggressive"||n.mood==="hostile")w.attack+=14;
+  if(n.mood==="trader")w.steal+=10;
+  if(n.mood==="cautious")w.guard+=12;
+  if(gap>6){w.bluff+=8;w.counter+=6;w.attack-=6}
+  if(B&&B.enemyHp/B.enemyMax<.35){w.guard+=10;w.bluff+=6}
+  return w;
+}
+function weightedPick(w){
+  let total=Object.values(w).reduce((a,b)=>a+b,0),r=Math.random()*total;
+  for(let k of Object.keys(w)){r-=w[k];if(r<=0)return k}
+  return "attack";
+}
+function generateEnemyIntent(){
+  let w=enemyIntentWeights(B.npc);
+  B.enemyIntent=weightedPick(w);
+  B.intentWeights=w;
+}
+function readProbabilities(){
+  let w={...B.intentWeights};
+  let accuracy=Math.min(.82,.46+S.lv*.012+(B.readBoost||0));
+  let keys=Object.keys(w),actual=B.enemyIntent;
+  w[actual]+=accuracy*60;
+  if(B.enemyBluffed){
+    keys.forEach(k=>w[k]+=rand(0,12));
+    w[actual]-=18;
+  }
+  let sum=Object.values(w).reduce((a,b)=>a+b,0);
+  return Object.fromEntries(keys.map(k=>[k,Math.max(0,w[k]/sum)]));
+}
+function renderIntent(){
+  let p=readProbabilities();
+  document.getElementById("intentBars").innerHTML=ACTIONS.map(a=>
+    '<div class="intent-row"><span>'+ACTION_LABEL[a]+'</span><div class="intent-meter"><i style="width:'+Math.round(p[a]*100)+'%"></i></div><b>'+Math.round(p[a]*100)+'%</b></div>'
+  ).join("");
+}
+
+function updateBattleActionAvailability(){
+  if(!B)return;
+  document.querySelectorAll("#battleActions button[onclick*='tacticalAction']").forEach(btn=>{
+    let m=btn.getAttribute("onclick")?.match(/tacticalAction\('([^']+)'\)/);
+    if(!m)return;
+    let action=m[1];
+    let cost=ACTION_COST[action]??0;
+    btn.disabled=action!=="escape" && B.energy<cost;
+  });
+}
+
+function renderEnergy(){
+  let max=B.maxEnergy;
+  document.getElementById("battleEnergy").textContent=B.energy+"/"+max;
+  document.getElementById("energyPips").innerHTML=Array.from({length:max},(_,i)=>'<span class="energy-pip '+(i<B.energy?'on':'')+'"></span>').join("");
+  let hint=document.getElementById("battleHint");
+  if(hint){
+    if(B.energy<=0)hint.textContent="ENERGY 0：逃走は可能。次ターンにENERGYが1回復します。";
+    else if(B.energy===1)hint.textContent="ENERGY 1：攻撃・防御・ブラフ・READが使用可能。";
+    else hint.textContent="ENERGY "+B.energy+"：カウンター・盗むを含む戦術が使用可能。";
+  }
+  updateBattleActionAvailability();
+}
+function renderHand(){
+  document.getElementById("battleHand").innerHTML=B.hand.map(id=>{
+    let c=cdef(id),role=cardBattleRole(c),score=cardTacticalScore(c);
+    return '<div class="hand-card" onclick="playTacticalCard('+id+')"><strong>'+c.name+'</strong><div>'+c.effectText+'</div><div class="tag">'+role+' / P'+score+'</div></div>';
+  }).join("");
+}
+function battle(n){
+  AUTO_BATTLE=false;if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}
+  B={
+    npc:n,
+    playerHp:100,
+    enemyHp:100,
+    enemyMax:100,
+    maxEnergy:5,
+    energy:5,
+    turn:1,
+    hand:drawHand(),
+    readBoost:0,
+    enemyBluffed:false,
+    stolen:false,
+    lastPlayer:null,
+    lastEnemy:null
+  };
+  generateEnemyIntent();
+  document.getElementById("combat").classList.add("show");document.body.classList.add("battle-open");
+  document.getElementById("battleActions").style.display="flex";let bc=document.getElementById("battleCloseBtn");if(bc)bc.style.display="none";
+  document.getElementById("battlePlayerName").textContent=(S.playerName||"YOU");
+  document.getElementById("cplv").textContent=S.lv;
+  document.getElementById("enlv").textContent=n.lv;
+  document.getElementById("enemyName").textContent=n.name;
+  document.getElementById("cpHp").textContent=B.playerHp;
+  document.getElementById("enemyHp").textContent=B.enemyHp;
+  renderEnergy();renderHand();renderIntent();syncStatusUI();
+  document.getElementById("battleResult").textContent=n.name+"が勝負を仕掛けてきた！\n相手の意図を読み、行動を選べ。";
+  track("battle_start",{npc:n.name,enemyLv:n.lv,playerLv:S.lv});setTimeout(()=>document.getElementById("battleActions")?.scrollIntoView({block:"end",behavior:"smooth"}),180);
+}
+function actionMatch(player,enemy){
+  let result={mult:1,enemyMult:1,text:""};
+  if(player==="counter"&&enemy==="attack"){result.mult=2.8;result.enemyMult=.2;result.text="読み切った！ カウンター成功！";}
+  else if(player==="attack"&&enemy==="guard"){result.mult=.45;result.text="攻撃を受け止められた。";}
+  else if(player==="bluff"&&enemy==="counter"){result.mult=1.8;result.enemyMult=.2;result.text="ブラフ成功！ 相手のカウンターを空振りさせた。";}
+  else if(player==="steal"&&enemy==="guard"){result.mult=.4;result.text="相手が警戒している。盗みにくい。";}
+  else if(player==="guard"&&enemy==="attack"){result.enemyMult=.32;result.text="防御成功。被害を抑えた。";}
+  else if(player==="attack"&&enemy==="counter"){result.enemyMult=2.2;result.text="攻撃を読まれた！";}
+  else if(player==="read"){result.enemyMult=.75;result.text="相手の動きを観察した。";}
+  return result;
+}
+function baseDamage(attackerLv){
+  // Compress level advantage hard: level matters, but does not decide fight.
+  return 8+Math.min(8,Math.max(-4,(attackerLv-S.lv)*.45))+rand(0,5);
+}
+function enemyDamage(){
+  let gap=B.npc.lv-S.lv;
+  return 8+Math.min(10,Math.max(-3,gap*.45))+rand(0,5);
+}
+function resolveEnemyAction(playerAction,msg){
+  let enemy=B.enemyIntent,match=actionMatch(playerAction,enemy);
+  let pd=0,ed=0;
+
+  if(["attack","counter","bluff"].includes(playerAction)){
+    pd=Math.round((9+rand(0,7))*match.mult);
+  }
+  if(playerAction==="read"){
+    B.readBoost=Math.min(.28,(B.readBoost||0)+.10);
+  }
+  if(playerAction==="steal"){
+    let weaken=1-B.enemyHp/B.enemyMax;
+    let chance=.16+weaken*.42+(S.lv-B.npc.lv)*.01+(match.mult<1?-.08:0);
+    chance=Math.max(.08,Math.min(.72,chance));
+    if(B.npc.cards?.length && !B.stolen && Math.random()<chance){
+      let id=choice(B.npc.cards);B.npc.cards.splice(B.npc.cards.indexOf(id),1);obtain(id);B.stolen=true;
+      msg+="\n盗み成功！ "+cdef(id).name+"を奪った！";
+      track("battle_steal",{npc:B.npc.name,result:"success",cardId:id,chance});
+    }else{
+      msg+="\n盗みは失敗した。";
+      track("battle_steal",{npc:B.npc.name,result:"fail",chance});
+    }
+  }
+
+  if(["attack","counter","steal","bluff"].includes(enemy)){
+    ed=Math.round(enemyDamage()*match.enemyMult);
+  }
+  if(enemy==="read") B.enemyRead=(B.enemyRead||0)+.08;
+  if(enemy==="bluff") B.enemyBluffed=true; else B.enemyBluffed=false;
+
+  B.enemyHp=Math.max(0,B.enemyHp-pd);
+  B.playerHp=Math.max(0,B.playerHp-ed);
+
+  msg+="\n敵行動: "+ACTION_LABEL[enemy];
+  if(pd)msg+="\nあなたは "+pd+" ダメージを与えた。";
+  if(ed)msg+="\nあなたは "+ed+" ダメージを受けた。";
+  if(match.text)msg+="\n"+match.text;
+
+  track("battle_turn",{npc:B.npc.name,source:playerAction,enemyAction:enemy,playerDamage:pd,enemyDamage:ed,playerHp:B.playerHp,enemyHp:B.enemyHp});
+
+  if(B.enemyHp<=0){finishBattle(true,msg);return}
+  if(B.playerHp<=0){finishBattle(false,msg);return}
+
+  B.turn++;
+  B.energy=Math.min(B.maxEnergy,B.energy+1);
+  if(B.turn%2===0)B.hand=drawHand();
+  generateEnemyIntent();
+  document.getElementById("cpHp").textContent=B.playerHp;
+  document.getElementById("enemyHp").textContent=B.enemyHp;
+  renderEnergy();renderHand();renderIntent();syncStatusUI();
+  document.getElementById("battleResult").textContent=msg+"\n\n次の手を選べ。";
+}
+function tacticalAction(action){
+  if(!B)return;
+  if(action==="escape"){
+    let n=B.npc;
+    let gap=n.lv-S.lv;
+    let chance=Math.max(.45,Math.min(.92,.80-gap*.008));
+    if(Math.random()<chance){
+      track("battle_escape",{npc:n.name,result:"success",chance,enemyLv:n.lv,playerLv:S.lv});
+      document.getElementById("battleResult").textContent="逃走成功！ "+n.name+"から距離を取った。";
+      endBattleEscape();
+    }else{
+      track("battle_escape",{npc:n.name,result:"fail",chance,enemyLv:n.lv,playerLv:S.lv});
+      let dmg=Math.max(1,Math.round(enemyDamage()*.45));
+      B.playerHp=Math.max(0,B.playerHp-dmg);
+      document.getElementById("cpHp").textContent=B.playerHp;
+      document.getElementById("battleResult").textContent="逃走失敗！ 追撃で "+dmg+" ダメージ。\n再度逃走可能。";
+      if(B.playerHp<=0)finishBattle(false,"逃走に失敗し、追撃を受けた。");
+    }
+    return;
+  }
+  let cost=ACTION_COST[action]??1;
+  if(B.energy<cost){
+    document.getElementById("battleResult").textContent="ENERGY不足。別の行動を選べ。";
+    return;
+  }
+  B.energy-=cost;
+  let msg="あなた: "+ACTION_LABEL[action];
+  resolveEnemyAction(action,msg);
+}
+function playTacticalCard(id){
+  if(!B)return;
+  let c=cdef(id),role=cardBattleRole(c),score=cardTacticalScore(c);
+  let cost=Math.min(3,Math.max(1,Math.ceil(score/3)));
+  if(B.energy<cost){
+    document.getElementById("battleResult").textContent="ENERGY不足で "+c.name+" を使えない。";
+    return;
+  }
+  B.energy-=cost;
+  let bonus=4+score*2;
+  let msg=c.name+"を使用！\n"+c.effectText;
+  if(role==="attack")B.enemyHp=Math.max(0,B.enemyHp-bonus);
+  if(role==="guard")B.playerHp=Math.min(100,B.playerHp+Math.floor(bonus*.7));
+  if(role==="steal"){
+    B.readBoost=Math.min(.32,(B.readBoost||0)+.08);
+  }
+  if(role==="counter")B.readBoost=Math.min(.32,(B.readBoost||0)+.12);
+  if(role==="read")B.readBoost=Math.min(.36,(B.readBoost||0)+.14);
+  track("battle_card_use",{cardId:id,rank:c.rank,source:role,npc:B.npc.name});
+  if(B.enemyHp<=0){finishBattle(true,msg);return}
+  resolveEnemyAction(role==="attack"?"attack":role==="counter"?"counter":role==="steal"?"steal":"read",msg);
+}
+function chooseAutoCommand(){
+  if(!B)return "attack";
+  let mode=document.getElementById("autoStrategy")?.value||"safe";
+  let p=readProbabilities();
+  let likely=Object.entries(p).sort((a,b)=>b[1]-a[1])[0]?.[0]||"attack";
+  if(mode==="safe"){
+    if(B.playerHp<28)return "guard";
+    if(likely==="attack"&&B.energy>=2)return "counter";
+    if(B.playerHp<45)return "read";
+    return "attack";
+  }
+  if(mode==="rush"){
+    if(likely==="counter")return "bluff";
+    return B.energy>=2?"counter":"attack";
+  }
+  if(mode==="save"){
+    if(likely==="attack")return "guard";
+    return "attack";
+  }
+  if(mode==="steal"){
+    if(B.playerHp<25)return "guard";
+    if(B.enemyHp<58&&!B.stolen&&B.energy>=2)return "steal";
+    if(likely==="attack"&&B.energy>=2)return "counter";
+    return "attack";
+  }
+  return "attack";
+}
+function toggleAutoBattle(){
+  AUTO_BATTLE=!AUTO_BATTLE;
+  let b=document.getElementById("autoBattleBtn");if(b)b.classList.toggle("auto-on",AUTO_BATTLE);
+  track("auto_battle_toggle",{result:AUTO_BATTLE?"on":"off",strategy:document.getElementById("autoStrategy")?.value||"safe"});
+  if(AUTO_BATTLE)runAutoBattle();
+  else if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}
+}
+function runAutoBattle(){
+  if(!AUTO_BATTLE||!B)return;
+  let cmd=chooseAutoCommand();
+  track("auto_battle_action",{source:cmd,npc:B.npc.name,playerHp:B.playerHp,enemyHp:B.enemyHp,strategy:document.getElementById("autoStrategy")?.value||"safe"});
+  tacticalAction(cmd);
+  if(AUTO_BATTLE&&B)AUTO_TIMER=setTimeout(runAutoBattle,650);
+}
+
+function endBattleEscape(){let cb=document.getElementById("battleCloseBtn");if(cb)cb.style.display="none";
+  AUTO_BATTLE=false;
+  if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}
+  let b=document.getElementById("autoBattleBtn");if(b)b.classList.remove("auto-on");
+  B=null;save();
+  setTimeout(()=>{
+    document.getElementById("combat")?.classList.remove("show");document.body.classList.remove("battle-open");
+    resumeAutoAfterBattle();
+  },250);
+}
+function foldBattle(){
+  if(B)track("battle_escape",{npc:B.npc.name,result:"fold",enemyLv:B.npc.lv,playerLv:S.lv});
+  endBattleEscape();
+  document.getElementById("combat")?.classList.remove("show");document.body.classList.remove("battle-open");
+}
+
+
+function closeFinishedBattle(){
+  document.getElementById("combat")?.classList.remove("show");
+  document.body.classList.remove("battle-open");
+  let btn=document.getElementById("battleCloseBtn");
+  if(btn)btn.style.display="none";
+  if(S.dungeon?.active){
+    switchView("dungeon");
+    renderDungeon();
+    setTimeout(resumeAutoAfterBattle,180);
+  }else{
+    switchView("world");
+  }
+  syncStatusUI();
+}
+
+function finishBattle(win,msg){
+  AUTO_BATTLE=false;if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}
+  let n=B.npc;document.getElementById("battleActions").style.display="none";
+  if(win){
+    S.wins++;track("battle",{npc:n.name,result:"win",turns:B.turn,enemyLv:n.lv,playerLv:S.lv});
+    let reward=rand(30,70)+Math.max(0,n.lv-S.lv)*6;S.coin+=reward;
+    msg+="\n\n勝利！ "+reward+"Cを獲得。";
+    let chance=.25+Math.min(.35,Math.max(0,n.lv-S.lv)*.025);
+    if(n.cards?.length&&Math.random()<chance){let id=choice(n.cards);obtain(id);msg+="\n戦利品: "+cdef(id).name;}
+    log(n.name+"に戦術勝利。","good");
+  }else{
+    S.losses++;track("battle",{npc:n.name,result:"loss",turns:B.turn,enemyLv:n.lv,playerLv:S.lv});
+    S.hp=Math.max(1,S.hp-rand(8,18));
+    msg+="\n\n敗北。ただしレベル差による即死級ペナルティはない。";
+    log(n.name+"に敗北。","bad");
+  }
+  document.getElementById("battleResult").textContent=msg;let closeBtn=document.getElementById("battleCloseBtn");if(closeBtn)closeBtn.style.display="block";
+  B=null;save();syncStatusUI();render();
+  
+}
+function trade(n){let mine=Object.keys(S.free).map(Number);if(!mine.length)return log("交換材料となる重複カードがない。","warn");if(!n.cards.length)return;let offer=choice(mine),target=choice(n.cards),chance=n.mood==="trader"?.88:n.mood==="friendly"?.74:n.mood==="hostile"?.35:.58;if(Math.random()<chance){removeFree(offer);obtain(target);n.cards=n.cards.filter(x=>x!==target);n.cards.push(offer);S.trades++;track("trade",{npc:n.name,result:"success",source:offer,target:target});log("交換成立："+cdef(offer).name+" → "+cdef(target).name,"good")}else log(n.name+"が交換拒否。","warn");save();render()}
+function boss(){if(S.town!==7||S.lv<15)return;let me=S.atk+S.def+rand(0,18);if(me>=55+rand(0,12)){S.boss=true;S.coin+=1000;xp(250);log("島の守護者を撃破。","good");SPEC.filter(c=>c.cond===5).slice(0,5).forEach(c=>obtain(c.id))}else{let d=rand(30,50);S.hp=Math.max(0,S.hp-d);log("守護者に敗北。","bad")}save();render()}
+function cardBox(c,bag){let n=bag==="specified"?(S.specified[c.id]?1:0):(S.free[c.id]||0);return '<div class="card r-'+c.rank+'"><div class=id>#'+String(c.id).padStart(3,"0")+' / RANK '+c.rank+'</div><div class=name>'+c.name+'</div><div class=desc><b>取得:</b> '+c.condText+' / '+T[c.town].name+'<br><b>効果:</b> '+c.effectText+'</div><span class=tag>'+c.effectCategory+'</span><span class=tag>'+(n?"OWNED":"LOCKED")+' × '+n+'</span></div>'}
+
+
+
+
+function ensureTelemetry(){if(!Array.isArray(S.telemetry))S.telemetry=[];if(!S.telemetryMeta)S.telemetryMeta={};if(!S.telemetryMeta.sessionId)S.telemetryMeta.sessionId="s_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);if(!S.telemetryMeta.sessionStart)S.telemetryMeta.sessionStart=Date.now();if(!S.telemetryMeta.lastActive)S.telemetryMeta.lastActive=Date.now();if(!S.telemetryMeta.totalActiveMs)S.telemetryMeta.totalActiveMs=0;S.telemetryMeta.version="v8-telemetry"}
+function track(type,data={}){ensureTelemetry();let now=Date.now(),delta=Math.min(60000,Math.max(0,now-S.telemetryMeta.lastActive));S.telemetryMeta.totalActiveMs+=delta;S.telemetryMeta.lastActive=now;S.telemetry.push({ts:new Date(now).toISOString(),t:now-S.telemetryMeta.sessionStart,session:S.telemetryMeta.sessionId,type,day:S.day,lv:S.lv,hp:S.hp,en:S.en,coin:S.coin,specified:sc(),freeCount:fc(),town:S.town,...data});if(S.telemetry.length>15000)S.telemetry.splice(0,S.telemetry.length-15000)}
+function telemetryCounts(){ensureTelemetry();let count=t=>S.telemetry.filter(e=>e.type===t).length;return{events:S.telemetry.length,minutes:Math.round(S.telemetryMeta.totalActiveMs/60000),explores:count("explore"),battles:count("battle")}}
+
+function showExportText(name,text){
+  let drawer=document.getElementById("exportDrawer");
+  let box=document.getElementById("exportText");
+  let hint=document.getElementById("exportHint");
+  if(hint)hint.textContent=name+" — AndroidローカルHTML用の安全な出力";
+  if(box)box.value=text;
+  if(drawer)drawer.classList.add("show");
+}
+async function copyExportText(){
+  let box=document.getElementById("exportText");
+  if(!box)return;
+  try{
+    await navigator.clipboard.writeText(box.value);
+    alert("クリップボードへコピーしました。");
+  }catch(e){
+    box.focus();box.select();
+    try{document.execCommand("copy");alert("コピーしました。")}catch(_){}
+  }
+}
+function selectExportText(){
+  let box=document.getElementById("exportText");
+  if(box){box.focus();box.select();}
+}
+
+async function downloadText(name,text,mime="text/plain"){
+  const localContent=location.protocol==="content:";
+  if(localContent){
+    showExportText(name,text);
+    try{await navigator.clipboard.writeText(text);}catch(_){}
+    return true;
+  }
+
+  try{
+    let blob=new Blob([text],{type:mime});
+
+    if(window.showSaveFilePicker){
+      try{
+        let handle=await window.showSaveFilePicker({
+          suggestedName:name,
+          types:[{description:mime,accept:{[mime]:["."+name.split(".").pop()]}}]
+        });
+        let writable=await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return true;
+      }catch(e){
+        if(e?.name==="AbortError")return false;
+      }
+    }
+
+    let url=URL.createObjectURL(blob);
+    let a=document.createElement("a");
+    a.href=url;a.download=name;a.style.display="none";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+    return true;
+  }catch(err){
+    // Do not recursively create export_error records if the fallback itself works.
+    showExportText(name,text);
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(_){
+      pushErrorLog({type:"export_error",message:String(err?.message||err),stack:err?.stack||"",target:name});
+      return false;
+    }
+  }
+}
+function telemetryPackage(){ensureTelemetry();return{schema:"relic-island-playtest-v1",exportedAt:new Date().toISOString(),gameVersion:"v18.12-status-sync",meta:{...S.telemetryMeta,note:"finalState wins/losses/trades are cumulative save-state counters and may include prior versions/sessions"},finalState:{day:S.day,lv:S.lv,hp:S.hp,en:S.en,coin:S.coin,specified:sc(),wins:S.wins,losses:S.losses,trades:S.trades,boss:S.boss,portfolio:S.portfolio||{},free:S.free||{}},ai:NPCS.map(n=>({name:n.name,lv:n.lv,town:n.town,strategy:n.strategy,cash:n.cash,cards:n.cards.length})),market:S.market,marketHistory:S.marketHistory,events:S.telemetry}}
+function exportTelemetryJSON(){track("export",{format:"json"});save();downloadText("relic_island_playtest_"+Date.now()+".json",JSON.stringify(telemetryPackage(),null,2),"application/json")}
+function exportTelemetryCSV(){track("export",{format:"csv"});save();let keys=["ts","t","session","type","day","lv","hp","en","coin","specified","freeCount","town","cardId","rank","npc","result","price","qty","source","target","delta"],esc=v=>{if(v==null)return"";let s=typeof v==="object"?JSON.stringify(v):String(v);return '"'+s.replaceAll('"','""')+'"'},csv=keys.join(",")+"\\n"+S.telemetry.map(r=>keys.map(k=>esc(r[k])).join(",")).join("\\n");downloadText("relic_island_playtest_"+Date.now()+".csv",csv,"text/csv")}
+function exportTelemetrySummary(){track("export",{format:"txt"});save();let c=telemetryCounts(),b=S.telemetry.filter(e=>e.type==="battle"),w=b.filter(e=>e.result==="win").length,tr=S.telemetry.filter(e=>e.type==="trade"),ok=tr.filter(e=>e.result==="success").length;downloadText("relic_island_summary_"+Date.now()+".txt",["RELIC ISLAND PLAYTEST SUMMARY","events: "+c.events,"active_minutes: "+c.minutes,"day: "+S.day,"level: "+S.lv,"specified: "+sc()+"/100","explores: "+c.explores,"battles: "+b.length,"battle_win_rate: "+(b.length?(w/b.length*100).toFixed(1):0)+"%","trades: "+tr.length,"trade_success_rate: "+(tr.length?(ok/tr.length*100).toFixed(1):0)+"%","coin_final: "+S.coin,"boss_defeated: "+S.boss].join("\\n"))}
+
+function exportErrorLogJSON(){
+  let a=readErrorLog();
+  downloadText("relic_island_errors_"+Date.now()+".json",JSON.stringify({
+    schema:"relic-island-error-log-v2",
+    exportedAt:new Date().toISOString(),
+    userAgent:navigator.userAgent,
+    gameState:{
+      day:S?.day,lv:S?.lv,hp:S?.hp,en:S?.en,coin:S?.coin,town:S?.town,
+      dungeon:S?.dungeon?.active?{floor:S.dungeon.floor,hp:S.dungeon.hp,en:S.dungeon.en,exploreMode:S.dungeon.exploreMode,autoRunning:S.dungeon.autoRunning,policy:document.getElementById("autoExplorePolicy")?.value||null}:null
+    },
+    errors:a
+  },null,2),"application/json");
+}
+function exportErrorLogTXT(){
+  let a=readErrorLog();
+  let txt=a.length?a.map((e,i)=>[
+    "#"+(i+1)+" "+e.ts,
+    e.type+" : "+e.message,
+    e.file?("file: "+e.file+" line "+e.line+":"+e.col):"",
+    e.stack||""
+  ].filter(Boolean).join("\n")).join("\n\n"):"NO ERRORS";
+  downloadText("relic_island_errors_"+Date.now()+".txt",txt,"text/plain");
+}
+function clearErrorLog(){
+  if(!confirm("エラーログだけ削除しますか？"))return;
+  localStorage.removeItem(ERROR_KEY);updateErrorBadge();
+  let el=document.getElementById("runtimeError");if(el)el.style.display="none";
+}
+
+function clearTelemetry(){if(!confirm("解析ログだけ削除しますか？ゲーム進行は残ります。"))return;S.telemetry=[];S.telemetryMeta={sessionId:"",sessionStart:0,lastActive:0,totalActiveMs:0,version:"v18.12-status-sync"};ensureTelemetry();track("telemetry_reset");save();render()}
+function renderTelemetry(){ensureTelemetry();let c=telemetryCounts();document.getElementById("metricEvents").textContent=c.events;document.getElementById("metricMinutes").textContent=c.minutes;document.getElementById("metricExplore").textContent=c.explores;document.getElementById("metricBattles").textContent=c.battles;document.getElementById("telemetryPreview").innerHTML=S.telemetry.slice(-15).reverse().map(e=>"<div>"+e.ts.slice(11,19)+" / "+e.type+" / Lv"+e.lv+" / "+e.coin+"C / "+e.specified+" cards</div>").join("")}
+
+function ensureMarketState(){
+  if(!S.market)S.market={};
+  if(!S.marketHistory)S.marketHistory={};
+  if(!S.portfolio)S.portfolio={};
+  SPEC.forEach(c=>{
+    if(!S.market[c.id]){
+      let base=rankPrice(c.rank);
+      S.market[c.id]={price:base,demand:50+rand(-10,10),supply:50+rand(-10,10),last:base,trend:0};
+    }
+    if(!S.marketHistory[c.id])S.marketHistory[c.id]=[S.market[c.id].price];
+  });
+  NPCS.forEach((n,i)=>{
+    if(n.cash==null)n.cash=450+i*220;
+    if(!n.strategy)n.strategy=["collector","hunter","arbitrage","value","momentum","speculator","balanced"][i%7];
+  });
+}
+function dynamicMarketPrice(c){
+  ensureMarketState();
+  let m=S.market[c.id];
+  let scarcity=(m.demand+20)/(m.supply+20);
+  let rankMult={S:1.45,A:1.22,B:1.05,C:.95}[c.rank]||1;
+  let mood=currentMarketMood()==="BULL"?1.07:currentMarketMood()==="WEAK"?.94:1;
+  let local=townMarketIndex(S.town,"buy");
+  return Math.max(15,Math.round(rankPrice(c.rank)*scarcity*rankMult*mood*local/5)*5);
+}
+function updateMarketOneDay(){
+  ensureMarketState();
+  // natural supply/demand + inventory effects
+  SPEC.forEach(c=>{
+    let m=S.market[c.id];
+    m.last=m.price;
+    let heldByAI=NPCS.reduce((a,n)=>a+n.cards.filter(id=>id===c.id).length,0);
+    let playerHeld=(S.specified[c.id]?1:0)+(S.free[c.id]||0)+(S.portfolio[c.id]||0);
+    let rarityDemand={S:6,A:4,B:2,C:1}[c.rank];
+    m.demand=Math.max(5,Math.min(100,m.demand+rand(-5,5)+rarityDemand+(sc()<c.id*.55?2:0)));
+    m.supply=Math.max(5,Math.min(100,m.supply+rand(-5,5)+heldByAI*2+playerHeld-(c.rank==="S"?3:0)));
+    let imbalance=(m.demand-m.supply)/100;
+    let shock=(Math.random()-.5)*.08;
+    let newPrice=m.price*(1+imbalance*.18+shock);
+    let floor=rankPrice(c.rank)*.35, ceil=rankPrice(c.rank)*4.5;
+    m.price=Math.round(Math.max(floor,Math.min(ceil,newPrice))/5)*5;
+    m.trend=(m.price-m.last)/Math.max(1,m.last);
+    S.marketHistory[c.id].push(m.price);
+    if(S.marketHistory[c.id].length>24)S.marketHistory[c.id].shift();
+  });
+  aiTradingCycle();
+  pushMarketLog("需給再計算・AI売買を実行");
+}
+function aiTradingCycle(){
+  ensureMarketState();
+  NPCS.forEach(n=>{
+    let candidates=SPEC.slice().sort(()=>Math.random()-.5).slice(0,12);
+    let target=null, best=-999;
+    candidates.forEach(c=>{
+      let m=S.market[c.id], score=0;
+      if(n.strategy==="collector") score=(n.cards.includes(c.id)?-20:25)+(c.rank==="S"?12:0);
+      if(n.strategy==="hunter") score=(c.rank==="S"||c.rank==="A"?24:4)-m.supply*.08;
+      if(n.strategy==="arbitrage") score=(m.demand-m.supply)*.4;
+      if(n.strategy==="value") score=(rankPrice(c.rank)*1.1-m.price)/10;
+      if(n.strategy==="momentum") score=m.trend*180;
+      if(n.strategy==="speculator") score=(m.demand-m.supply)*.25+m.trend*100+rand(-8,8);
+      if(n.strategy==="balanced") score=(m.demand-m.supply)*.15+(n.cards.includes(c.id)?-4:8);
+      if(score>best){best=score;target=c;}
+    });
+    if(target){
+      let m=S.market[target.id], price=m.price;
+      if(best>4 && n.cash>=price && Math.random()<.72){
+        n.cash-=price;n.cards.push(target.id);m.demand=Math.min(100,m.demand+4);m.supply=Math.max(5,m.supply-2);
+        pushMarketLog(n.name+"["+n.strategy+"] が "+target.name+" を "+price+"C で購入");
+      } else if(n.cards.length>3 && Math.random()<.35){
+        let id=choice(n.cards), c=cdef(id), mm=S.market[id];
+        n.cards.splice(n.cards.indexOf(id),1);n.cash+=mm.price;mm.supply=Math.min(100,mm.supply+5);
+        pushMarketLog(n.name+"["+n.strategy+"] が "+c.name+" を "+mm.price+"C で売却");
+      }
+    }
+  });
+}
+function portfolioBuy(id){
+  ensureMarketState();
+  let c=cdef(id),p=dynamicMarketPrice(c);
+  if(S.coin<p)return log("投資購入するにはコイン不足。","warn");
+  S.coin-=p;S.portfolio[id]=(S.portfolio[id]||0)+1;track("portfolio_buy",{cardId:id,rank:c.rank,price:p,qty:1});
+  S.market[id].demand=Math.min(100,S.market[id].demand+3);
+  log("投資購入："+c.name+" / "+p+"C","accent");save();syncStatusUI();render();
+}
+function portfolioSell(id){
+  ensureMarketState();
+  if(!S.portfolio[id])return;
+  let c=cdef(id),p=Math.round(dynamicMarketPrice(c)*.94/5)*5;
+  if(--S.portfolio[id]<=0)delete S.portfolio[id];
+  S.coin+=p;track("portfolio_sell",{cardId:id,rank:c.rank,price:p,qty:1});S.market[id].supply=Math.min(100,S.market[id].supply+3);
+  log("投資売却："+c.name+" / "+p+"C","good");save();syncStatusUI();render();
+}
+function miniSpark(id){
+  let a=S.marketHistory[id]||[];
+  if(a.length<2)return "—";
+  let first=a[0],last=a[a.length-1],pct=(last-first)/Math.max(1,first)*100;
+  return (pct>=0?"+":"")+pct.toFixed(1)+"%";
+}
+
+function townMarketIndex(town, mode="buy"){
+  // Town specialties: some areas are cheaper to buy, others better to sell.
+  const buy=[0.92,0.98,1.08,0.95,1.12,1.18,0.90,1.25];
+  const sell=[0.90,1.00,1.15,1.08,1.20,1.10,1.28,1.35];
+  let arr=mode==="buy"?buy:sell;
+  let dayWave=1+Math.sin((S.day+town)*1.7)*0.05;
+  return Math.max(.75,Math.min(1.45,arr[town]*dayWave));
+}
+function currentMarketMood(){
+  let x=(Math.sin(S.day*1.31)+1)/2;
+  if(x>.72)return "BULL";
+  if(x<.28)return "WEAK";
+  return "NORMAL";
+}
+function marketAdjustedPrice(c,mode="buy"){
+  let base=mode==="buy"?rankPrice(c.rank):sellPrice(c.rank);
+  let idx=townMarketIndex(S.town,mode);
+  let rarityAdj=1;
+  if(currentMarketMood()==="BULL" && (c.rank==="S"||c.rank==="A")) rarityAdj=1.12;
+  if(currentMarketMood()==="WEAK" && (c.rank==="S"||c.rank==="A")) rarityAdj=.90;
+  ensureMarketState();let dyn=S.market[c.id]?S.market[c.id].price/rankPrice(c.rank):1;return Math.max(10,Math.round(base*idx*rarityAdj*dyn/5)*5);
+}
+function pushMarketLog(msg){
+  if(!Array.isArray(S.marketEvents))S.marketEvents=[];
+  S.marketEvents.push("DAY "+S.day+" / "+msg);
+  if(S.marketEvents.length>30)S.marketEvents.shift();
+}
+function ensureAuction(){
+  if(S.auctionDay===S.day && S.auction)return;
+  let pool=SPEC.filter(c=>c.rank==="S"||c.rank==="A");
+  let c=choice(pool);
+  S.auction={cardId:c.id,bid:Math.max(120,Math.floor(rankPrice(c.rank)*.55)),leader:"NPC",playerBid:0};
+  S.auctionDay=S.day;
+  pushMarketLog("オークション出品："+c.name);
+}
+function npcMarketActions(){
+  ensureShop();ensureAuction();
+  NPCS.forEach(n=>{
+    if(Math.random()<.40 && S.shopStock.length){
+      let id=choice(S.shopStock),c=cdef(id),p=marketAdjustedPrice(c,"buy");
+      if(n.cards.length<9){
+        n.cards.push(id);
+        pushMarketLog(n.name+" が "+c.name+" を "+p+"C 相当で購入");
+      }
+    }
+    if(Math.random()<.28 && n.cards.length>3){
+      let id=choice(n.cards),c=cdef(id);
+      pushMarketLog(n.name+" が "+c.name+" を市場へ放出");
+      if(!S.shopStock.includes(id))S.shopStock.push(id);
+      if(S.shopStock.length>8)S.shopStock.shift();
+    }
+    if(S.auction && Math.random()<.35){
+      let inc=choice([30,50,80,120]);
+      S.auction.bid+=inc;
+      S.auction.leader=n.name;
+      pushMarketLog(n.name+" がオークションに +"+inc+"C 入札");
+    }
+  });
+}
+function placeBid(add){
+  ensureAuction();
+  let target=S.auction.bid+add;
+  if(S.coin<target)return log("その金額を入札するにはコイン不足。","warn");
+  S.auction.bid=target;S.auction.leader="YOU";S.auction.playerBid=target;track("auction_bid",{cardId:S.auction.cardId,price:target});
+  pushMarketLog("YOU が "+target+"C で入札");
+  if(Math.random()<.55){
+    let n=choice(NPCS),inc=choice([30,50,80,120]);
+    S.auction.bid+=inc;S.auction.leader=n.name;
+    pushMarketLog(n.name+" が "+S.auction.bid+"C に更新");
+  }
+  save();syncStatusUI();render();
+}
+function resolveAuction(){
+  ensureAuction();
+  let c=cdef(S.auction.cardId);
+  if(S.auction.leader==="YOU"){
+    if(S.coin<S.auction.bid)return log("落札額を支払えない。","bad");
+    S.coin-=S.auction.bid;obtain(c.id);log("オークション落札："+c.name+" / "+S.auction.bid+"C","good");
+    pushMarketLog("YOU が "+c.name+" を落札");
+  }else{
+    pushMarketLog(S.auction.leader+" が "+c.name+" を落札");
+    let n=NPCS.find(x=>x.name===S.auction.leader);
+    if(n&&!n.cards.includes(c.id))n.cards.push(c.id);
+    log(c.name+" は "+S.auction.leader+" が落札。","warn");
+  }
+  S.auction=null;S.auctionDay=-1;ensureAuction();save();syncStatusUI();render();
+}
+
+function rankPrice(rank){
+  return {S:900,A:420,B:180,C:80}[rank]||80;
+}
+function sellPrice(rank){
+  return Math.floor(rankPrice(rank)*0.42);
+}
+function ensureShop(){
+  if(!Array.isArray(S.shopStock)) S.shopStock=[];
+  if(S.shopDay!==S.day || S.shopStock.length===0){
+    let available=SPEC.filter(c=>{
+      if(c.rank==="S") return S.lv>=12;
+      if(c.rank==="A") return S.lv>=7;
+      if(c.rank==="B") return S.lv>=3;
+      return true;
+    });
+    S.shopStock=[...available].sort(()=>Math.random()-.5).slice(0,6).map(c=>c.id);
+    S.shopDay=S.day;
+  }
+}
+function refreshShop(){
+  if(S.coin<80) return log("在庫更新には80C必要。","warn");
+  S.coin-=80;S.shopDay=-1;ensureShop();log("ショップ在庫を更新した。","accent");save();syncStatusUI();render();
+}
+function buyCard(id){
+  let c=cdef(id); if(!c)return;
+  let p=marketAdjustedPrice(c,"buy");if(S.boost?.shopDiscount){p=Math.max(5,Math.round(p*(1-S.boost.shopDiscount)/5)*5);S.boost.shopDiscount=0;}
+  if(S.coin<p) return log("コイン不足。","warn");
+  S.coin-=p;track("shop_buy",{cardId:id,rank:c.rank,price:p}); obtain(id); log("SHOP購入："+c.name+" / "+p+"C","good"); save(); syncStatusUI(); render();
+}
+function sellCard(id){
+  let c=cdef(id);if(!c||!S.free[id])return;
+  let p=marketAdjustedPrice(c,"sell");if(S.boost?.sellBoost){p=Math.round(p*(1+S.boost.sellBoost)/5)*5;S.boost.sellBoost=0;}removeFree(id);S.coin+=p;track("shop_sell",{cardId:id,rank:c.rank,price:p});log("売却："+c.name+" / +"+p+"C","accent");save();syncStatusUI();render();
+}
+function buyUtility(type){
+  let data={
+    ration:{name:"探索食",price:60},
+    tonic:{name:"高級治療薬",price:100},
+    lucky:{name:"幸運のお守り",price:140},
+    shield:{name:"護符",price:160},
+    cap:{name:"大型バッグ",price:300}
+  }[type];
+  if(!data)return;
+  if(S.coin<data.price)return log("コイン不足。","warn");
+  S.coin-=data.price;
+  if(type==="ration") S.en=Math.min(12+(S.boost.energyCap||0),S.en+5);
+  if(type==="tonic") S.hp=Math.min(100,S.hp+50);
+  if(type==="lucky") S.boost.luck=(S.boost.luck||0)+1;
+  if(type==="shield") S.boost.shield=(S.boost.shield||0)+1;
+  if(type==="cap") S.boost.energyCap=(S.boost.energyCap||0)+2;
+  log("SHOP購入："+data.name,"good");save();syncStatusUI();render();
+}
+function renderShop(){
+  ensureShop();
+  document.getElementById("shopDay").textContent=S.day;
+  let utilities=[
+    ["ration","探索食","ENERGY +5",60],
+    ["tonic","高級治療薬","HP +50",100],
+    ["lucky","幸運のお守り","次の探索でレア率上昇",140],
+    ["shield","護符","次の敗北でカード喪失防止",160],
+    ["cap","大型バッグ","最大ENERGY +2",300]
+  ];
+  let cardItems=S.shopStock.map(id=>{
+    let c=cdef(id),p=marketAdjustedPrice(c,"buy");
+    return '<div class="shopitem r-'+c.rank+'"><div class=id>RANK '+c.rank+'</div><div class=name>'+c.name+'</div><div class=desc>'+c.condText+'</div><div class=price>'+p+'C</div><button onclick="buyCard('+id+')" style="margin-top:7px">BUY</button></div>';
+  }).join("");
+  let utilItems=utilities.map(x=>'<div class="shopitem"><div class=name>'+x[1]+'</div><div class=desc>'+x[2]+'</div><div class=price>'+x[3]+'C</div><button onclick="buyUtility(\''+x[0]+'\')" style="margin-top:7px">BUY</button></div>').join("");
+  document.getElementById("shopItems").innerHTML=cardItems+utilItems;
+  let sellIds=Object.keys(S.free).map(Number);
+  
+  ensureAuction();
+  document.getElementById("marketTown").textContent=T[S.town].name;
+  document.getElementById("buyIndex").textContent=townMarketIndex(S.town,"buy").toFixed(2)+"x";
+  document.getElementById("sellIndex").textContent=townMarketIndex(S.town,"sell").toFixed(2)+"x";
+  document.getElementById("marketMood").textContent=currentMarketMood();
+  let ac=cdef(S.auction.cardId);
+  document.getElementById("auctionRank").textContent="RANK "+ac.rank;
+  document.getElementById("auctionName").textContent=ac.name;
+  let auctionOwned=(S.specified?.[ac.id]?1:0)+(S.free?.[ac.id]||0)+(S.portfolio?.[ac.id]||0);
+  document.getElementById("auctionOwned").textContent="所持 ×"+auctionOwned;
+  document.getElementById("auctionBid").textContent=S.auction.bid+"C";
+  document.getElementById("auctionLeader").textContent="最高入札者: "+S.auction.leader;
+  document.getElementById("marketLog").innerHTML=(S.marketEvents||[]).slice().reverse().map(x=>"<div>"+x+"</div>").join("");
+
+  ensureMarketState();
+  let watch=SPEC.slice().sort((a,b)=>Math.abs(S.market[b.id].trend)-Math.abs(S.market[a.id].trend)).slice(0,12);
+  document.getElementById("marketTable").innerHTML=watch.map(c=>{
+    let m=S.market[c.id], cls=m.trend>0?"price-up":"price-down";
+    return "<tr><td>"+c.name+"</td><td>"+c.rank+"</td><td>"+m.price+"C</td><td>"+Math.round(m.demand)+"</td><td>"+Math.round(m.supply)+"</td><td class='"+cls+"'>"+(m.trend>=0?"+":"")+(m.trend*100).toFixed(1)+"%</td><td><button onclick=\"portfolioBuy("+c.id+")\" style=\"padding:4px 6px\">BUY</button></td></tr>";
+  }).join("");
+  let pids=Object.keys(S.portfolio).map(Number);
+  document.getElementById("portfolio").innerHTML=pids.length?pids.map(id=>{
+    let c=cdef(id),m=S.market[id],qty=S.portfolio[id],value=m.price*qty;
+    return '<div class="asset r-'+c.rank+'"><b>'+c.name+'</b><div class="small">保有 '+qty+' / 時価 '+value+'C</div><div class="small">24h '+miniSpark(id)+'</div><button onclick="portfolioSell('+id+')" style="margin-top:6px">1枚売る</button></div>';
+  }).join(""):'<div class="small">投資用カードなし。市場表またはショップから購入できます。</div>';
+  document.getElementById("aiEconomy").innerHTML=NPCS.map(n=>'<div class="npc"><div class="npc-head"><b>'+n.name+'</b><span class="strategy">'+n.strategy+'</span></div><div class="small">現金 '+Math.round(n.cash)+'C / 保有 '+n.cards.length+'枚</div></div>').join("");
+
+
+  document.getElementById("sellItems").innerHTML=sellIds.length?sellIds.map(id=>{
+    let c=cdef(id),p=marketAdjustedPrice(c,"sell");
+    return '<div class="shopitem r-'+c.rank+'"><div class=name>'+c.name+'</div><div class=small>所持 '+S.free[id]+'枚</div><div class=price>売却 '+p+'C</div><button onclick="sellCard('+id+')" style="margin-top:7px">SELL</button></div>';
+  }).join(""):'<div class="small">売却できる重複カードなし</div>';
+}
+
+let tutorialStep=0;
+function tutorialTotal(){
+  return document.querySelectorAll(".tutorialstep").length;
+}
+function showTutorial(step=0){
+  tutorialStep=Math.max(0,Math.min(tutorialTotal()-1,step));
+  document.getElementById("tutorial").classList.add("show");
+  renderTutorial();
+}
+function renderTutorial(){
+  const total=tutorialTotal();
+  document.querySelectorAll(".tutorialstep").forEach((el,i)=>el.classList.toggle("active",i===tutorialStep));
+  document.getElementById("tutorialCount").textContent=(tutorialStep+1)+" / "+total;
+  document.getElementById("tutorialPrev").disabled=tutorialStep===0;
+  document.getElementById("tutorialNext").textContent=tutorialStep===total-1?"ゲーム開始":"次へ";
+  const progress=document.getElementById("tutorialProgress");
+  if(progress){
+    progress.innerHTML=Array.from({length:total},(_,i)=>'<i class="tutorialdot '+(i<=tutorialStep?'active':'')+'"></i>').join("");
+  }
+}
+function closeTutorial(){
+  document.getElementById("tutorial").classList.remove("show");
+  S.tutorialSeen=true;
+  save();
+}
+function runTutorialAction(action){
+  closeTutorial();
+  if(action==="world" || action==="start")switchView("world");
+  if(action==="dungeon"){
+    switchView("world");
+    document.getElementById("enterDungeon")?.focus();
+  }
+  if(action==="event"){
+    switchView("world");
+    townEvent();
+  }
+  if(action==="cards")switchView("cleanCards");
+  if(action==="players")switchView("cleanPlayers");
+  if(action==="market")switchView("cleanMarket");
+}
+function ensureTrial(){
+  const base={startedDungeon:false,returned:false,viewedCards:false,townEvent:false,firstReturnReward:false,completed:false,completionShown:false};
+  S.trial={...base,...(S.trial||{})};
+  return S.trial;
+}
+function trialProgress(){
+  let tr=ensureTrial();
+  return [
+    tr.startedDungeon,
+    tr.returned,
+    tr.viewedCards,
+    tr.townEvent,
+    sc()>=5
+  ].filter(Boolean).length;
+}
+function trialGuide(){
+  let tr=ensureTrial();
+  if(!S.tutorialSeen)return "名前を決めたら、まずチュートリアルで島の流れを確認しよう。";
+  if(!tr.startedDungeon)return "STEP 1: WORLDで「ダンジョンへ」を押して、最初の探索ランを始めよう。";
+  if(!tr.returned)return "STEP 2: 何か拾えたら深追いせず「帰還」。未確定カードを正式に持ち帰ろう。";
+  if(!tr.viewedCards)return "STEP 3: 下の「カード」を開いて、持ち帰ったカードと取得条件を確認しよう。";
+  if(!tr.townEvent)return "STEP 4: WORLDへ戻って「街イベントを見る」。街でもカードやEXPが動く。";
+  if(sc()<5)return "STEP 5: ダンジョン、街イベント、ショップを使って指定カード5種を集めよう。現在 "+sc()+"/5。";
+  return "体験版ミッション達成。霧森エルム解放を目指すか、続けてカード収集を試そう。";
+}
+function markTrial(key){
+  let tr=ensureTrial();
+  if(key && !tr[key]){
+    tr[key]=true;
+    track("trial_step",{source:key,progress:trialProgress()});
+  }
+  renderTrialMission();
+  checkTrialCompletion();
+}
+function renderTrialMission(){
+  let text=document.getElementById("trialText"),prog=document.getElementById("trialProgressText");
+  if(!text || !prog)return;
+  text.textContent=trialGuide();
+  prog.textContent=trialProgress()+" / 5";
+}
+function checkTrialCompletion(){
+  let tr=ensureTrial();
+  if((tr.completed && tr.completionShown) || trialProgress()<5)return;
+  tr.completed=true;
+  const drawer=document.getElementById("townEventDrawer");
+  if(drawer?.classList.contains("show")){
+    tr.completionShown=false;
+    save();
+    return;
+  }
+  tr.completionShown=true;
+  track("trial_complete",{specified:sc(),lv:S.lv});
+  save();
+  setTimeout(()=>showTownEvent(
+    "体験版ミッション達成",
+    "最初の探索、帰還、カード確認、街イベント、指定カード5種の収集を達成した。\n島の流れはもう掴めている。",
+    "<b>TRIAL CLEAR</b><br>ここからは霧森エルムの解放、AI探索者との交換、指定カード100種収集を自由に試せます。",
+    "event-special"
+  ),160);
+}
+function nextActionGuide(){
+  if(trialProgress()<5) return trialGuide();
+  if(S.trades<2) return "下の「プレイヤー」→ AIの「交換」を押す。自分の重複カードと欲しいカードを1枚ずつ選んで交換を提案しよう。";
+  if(S.wins<5) return "現在地のAI探索者にDUELを挑み、合計5勝を目指そう。";
+  if(S.lv<8 || sc()<25) return "探索・街イベントでEXPとカードを集め、Lv8・指定25種を目指そう。";
+  if(S.lv<10 || sc()<50) return "高レベル地域へ進み、Lv10・指定50種まで集めよう。";
+  if(S.lv<15) return "さらに探索してLv16へ。天空庭園アリアを解放しよう。";
+  if(!S.boss) return "天空庭園アリアへ移動し、島の守護者に挑戦しよう。";
+  if(sc()<100) return "守護者撃破済み。残り"+(100-sc())+"種の指定カードをコンプリートしよう。";
+  return "完全制覇。指定カード100種コンプリート達成。";
+}
+
+
+function syncStatusUI(){
+  const inDungeon=!!S.dungeon?.active;
+  const hudHp=inDungeon ? S.dungeon.hp : S.hp;
+  const hudEn=inDungeon ? S.dungeon.en : S.en;
+
+  const setText=(id,val)=>{
+    const el=document.getElementById(id);
+    if(el)el.textContent=val;
+  };
+
+  setText("lv",S.lv);
+  setText("hp",hudHp);
+  setText("en",hudEn);
+  setText("coin",S.coin);
+  setText("day",S.day);
+  setText("specCount",sc()+"/100");
+  setText("wins",S.wins);
+  setText("losses",S.losses);
+  setText("trades",S.trades);
+  setText("atk",S.atk);
+  setText("def",S.def);
+
+  const hpLabel=document.getElementById("hpLabel");
+  const enLabel=document.getElementById("enLabel");
+  if(hpLabel)hpLabel.textContent=inDungeon?"RUN HP":"HP";
+  if(enLabel)enLabel.textContent=inDungeon?"RUN EN":"ENERGY";
+
+  if(inDungeon){
+    setText("dHp",S.dungeon.hp);
+    setText("dEn",S.dungeon.en);
+    setText("dDepth",S.dungeon.depth);
+    setText("dFloor",S.dungeon.floor);
+    const hpBar=document.getElementById("dHpBar");
+    if(hpBar)hpBar.style.width=Math.max(0,Math.min(100,S.dungeon.hp))+"%";
+  }
+
+  const profileMeta=document.getElementById("cleanProfileMeta");
+  if(profileMeta){
+    profileMeta.textContent=
+      "Lv."+S.lv+" / "+T[S.town].name+
+      " / 指定 "+sc()+"/100 / "+S.coin+"C"+
+      (inDungeon ? " / RUN HP "+S.dungeon.hp+" EN "+S.dungeon.en+" F"+S.dungeon.floor : "");
+  }
+
+  const cleanCardCount=document.getElementById("cleanCardCount");
+  if(cleanCardCount)cleanCardCount.textContent=sc();
+  const cleanOwned=document.getElementById("cleanOwned");
+  if(cleanOwned)cleanOwned.textContent=sc();
+  const cleanFree=document.getElementById("cleanFree");
+  if(cleanFree)cleanFree.textContent=fc();
+
+  const next=document.getElementById("nextGuide");
+  if(next)next.textContent=nextActionGuide();
+  renderTrialMission();
+}
+
+function refreshVisibleView(){
+  syncStatusUI();
+  const active=document.querySelector("main > section.active");
+  const id=active?.id;
+  if(id==="cleanPlayers")renderCleanPlayers();
+  else if(id==="cleanCards")renderCleanCards();
+  else if(id==="cleanMarket")renderCleanMarket();
+  else if(id==="cleanMenu")renderCleanMenu();
+  else if(id==="dungeon" && S.dungeon?.active)renderDungeon();
+}
+
+function render(){syncStatusUI();["lv","hp","en","coin","wins","losses","trades","day"].forEach(id=>document.getElementById(id).textContent=S[id]);document.getElementById("specCount").textContent=sc()+"/100";document.getElementById("nextGuide").textContent=nextActionGuide();document.getElementById("goaltext").textContent=sc()+"/100";document.getElementById("goalbar").style.width=sc()+"%";document.getElementById("freeText").textContent=fc()+" cards";document.getElementById("exp").textContent=S.exp+"/"+need();document.getElementById("expbar").style.width=Math.min(100,S.exp/need()*100)+"%";document.getElementById("atk").textContent=S.atk;document.getElementById("def").textContent=S.def;document.getElementById("specifiedCards").innerHTML=SPEC.map(c=>cardBox(c,"specified")).join("");let ids=Object.keys(S.free).map(Number);document.getElementById("freeCards").innerHTML=ids.length?ids.map(id=>cardBox(cdef(id),"free")).join(""):"EMPTY";
+let island=document.getElementById("island");island.innerHTML="";T.forEach((t,i)=>{let d=document.createElement("div");d.className="node"+(i===S.town?" active":"")+(S.lv<t.lv?" lock":"");d.style.left=t.x+"%";d.style.top=t.y+"%";d.innerHTML="<b>"+t.name+"</b><br>Lv."+t.lv;d.onclick=()=>{if(S.lv>=t.lv){S.town=i;render()}};island.appendChild(d)});
+document.getElementById("townName").textContent=T[S.town].name;document.getElementById("townDesc").textContent=T[S.town].desc;document.getElementById("worldStatus").textContent="DAY "+S.day+" / AI "+NPCS.length;let hints=pool(S.town).slice(0,4).map(c=>c.name+"："+c.condText).join(" / ");document.getElementById("conditionHint").textContent=hints;
+document.getElementById("npcList").innerHTML=NPCS.map((n,i)=>'<div class=npc><div class=npc-head><div><b>'+n.name+'</b><div class=small>'+n.mood.toUpperCase()+' / Lv.'+n.lv+' / '+T[n.town].name+'</div></div><span class=tag>'+n.cards.length+' CARDS</span></div><div class=small style="margin-top:5px">'+n.cards.slice(0,5).map(id=>cdef(id)?.name).join(" / ")+'</div><div class=row style="margin-top:6px"><button onclick="battle(NPCS['+i+'])">DUEL</button><button onclick="trade(NPCS['+i+'])">TRADE</button></div></div>').join("");
+let st={sc:sc(),trades:S.trades,wins:S.wins,lv:S.lv,boss:S.boss},active=false;document.getElementById("storyList").innerHTML=STORY.map((q,i)=>{let done=q[1](st),cl=done?"done":(!active?(active=true,"active"):"");return '<div class="chapter '+cl+'"><b>CH.'+(i+1)+' '+q[0]+'</b><div class=small>'+q[2]+'</div><span class=tag>'+(done?"CLEAR":"IN PROGRESS")+'</span></div>'}).join("");
+renderShop();renderTelemetry();renderPlayers();if(S.town===7)document.getElementById("conditionHint").innerHTML += '<div style="margin-top:8px"><button '+(S.lv>=15?"":"disabled")+' onclick="boss()">島の守護者に挑戦</button></div>';renderLog()}
+function renderLog(){document.getElementById("log").innerHTML=S.log.slice().reverse().map(x=>'<p class="'+x.c+'">['+x.t+'] '+x.m+'</p>').join("")}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");["world","story","specified","free","rivals","shop","analytics","players"].forEach(id=>document.getElementById(id).style.display=id===b.dataset.tab?"block":"none")});document.getElementById("explore").onclick=explore;document.getElementById("event").onclick=townEvent;document.getElementById("duel").onclick=()=>{let ns=NPCS.filter(n=>n.town===S.town);ns.length?battle(choice(ns)):log("現在地に探索者なし。","warn")};document.getElementById("rest").onclick=rest;document.getElementById("save").onclick=()=>save(true);document.getElementById("tick").onclick=()=>{tick(true);save();syncStatusUI();render()};document.getElementById("reset").onclick=()=>{if(confirm("初期化しますか？")){localStorage.removeItem(KEY);location.reload()}};document.getElementById("closeCombat").onclick=()=>{AUTO_BATTLE=false;if(AUTO_TIMER){clearTimeout(AUTO_TIMER);AUTO_TIMER=null;}if(B){track("battle_escape",{npc:B.npc.name,result:"fold"});B=null}document.getElementById("combat").classList.remove("show");document.body.classList.remove("battle-open")};
+
+document.getElementById("helpBtn").onclick=()=>showTutorial(0);
+document.getElementById("renameBtn").onclick=()=>openNameModal(false);
+document.getElementById("nameSave").onclick=savePlayerName;
+document.getElementById("nameCancel").onclick=()=>document.getElementById("nameModal").classList.remove("show");
+document.getElementById("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")savePlayerName()});
+document.getElementById("autoStrategy")?.addEventListener("change",e=>{track("auto_strategy",{source:e.target.value});autosaveNow("strategy_change")});document.getElementById("refreshShop").onclick=refreshShop;document.getElementById("marketAdvance").onclick=()=>{S.day++;updateMarketOneDay();ensureShop();save();syncStatusUI();render()};
+document.getElementById("tutorialPrev").onclick=()=>{if(tutorialStep>0){tutorialStep--;renderTutorial()}};
+document.getElementById("tutorialNext").onclick=()=>{if(tutorialStep<tutorialTotal()-1){tutorialStep++;renderTutorial()}else runTutorialAction("start")};
+document.getElementById("tutorialSkip").onclick=closeTutorial;
+document.querySelectorAll("[data-tutorial-action]").forEach(b=>b.onclick=()=>runTutorialAction(b.dataset.tutorialAction));
+document.getElementById("tutorial").addEventListener("click",e=>{if(e.target.id==="tutorial")closeTutorial()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("tutorial").classList.contains("show"))closeTutorial()});
+
+
+
+function newDungeonRun(){if(D_AUTO_TIMER){clearTimeout(D_AUTO_TIMER);D_AUTO_TIMER=null;}D_AUTO_PAUSED_FOR_BATTLE=false;
+  markTrial("startedDungeon");
+  S.dungeon={
+    active:true,floor:1,size:9,hp:100,en:18,x:1,y:1,
+    map:[],seen:{},bag:[],coins:0,depth:1,sealed:false,vision:false,exploreMode:"manual",autoRunning:false
+  };
+  generateDungeonFloor();
+  track("dungeon_start",{floor:1});
+  switchView("dungeon");
+  renderDungeon();
+}
+function generateDungeonFloor(){
+  let d=S.dungeon,n=d.size;
+  d.map=Array.from({length:n},()=>Array(n).fill("wall"));
+  let x=1,y=1;d.map[y][x]="floor";
+  let cells=[[x,y]];
+  for(let i=0;i<48;i++){
+    let [dx,dy]=choice([[1,0],[-1,0],[0,1],[0,-1]]);
+    x=Math.max(1,Math.min(n-2,x+dx));y=Math.max(1,Math.min(n-2,y+dy));
+    d.map[y][x]="floor";cells.push([x,y]);
+  }
+  cells=[...new Map(cells.map(c=>[c.join(","),c])).values()];
+  d.x=cells[0][0];d.y=cells[0][1];
+  let open=cells.slice(1).sort(()=>Math.random()-.5);
+  const place=(type,count)=>{for(let i=0;i<count&&open.length;i++){let [px,py]=open.pop();d.map[py][px]=type}};
+  place("enemy",Math.min(5,2+d.floor));
+  place("chest",3);
+  place("trap",2);
+  place("rival",Math.random()<.55?1:0);
+  place("merchant",Math.random()<.35?1:0);
+  if(open.length){let [ex,ey]=open.pop();d.map[ey][ex]="exit"}
+  d.seen={};revealAround();
+}
+function revealAround(){
+  let d=S.dungeon;
+  for(let yy=d.y-1;yy<=d.y+1;yy++)for(let xx=d.x-1;xx<=d.x+1;xx++){
+    if(yy>=0&&xx>=0&&yy<d.size&&xx<d.size)d.seen[xx+","+yy]=true;
+  }
+  if(d.vision){
+    for(let yy=0;yy<d.size;yy++)for(let xx=0;xx<d.size;xx++)d.seen[xx+","+yy]=true;
+    d.vision=false;
+  }
+}
+
+let D_AUTO_TIMER=null;
+let D_AUTO_PAUSED_FOR_BATTLE=false;
+
+function dungeonUiExpired(){
+  stopAutoExplore("inactive_dungeon");
+  let st=document.getElementById("autoExploreStatus");
+  if(st)st.textContent="探索終了済み";
+  let logEl=document.getElementById("dungeonLog");
+  if(logEl)logEl.textContent="この探索はすでに終了しています。街へ戻ります。";
+  setTimeout(()=>switchView("world"),120);
+}
+
+function updateAutoExploreUI(){
+  let d=S.dungeon;
+  let running=!!d?.autoRunning;
+  let b=document.getElementById("autoExploreToggle");
+  let st=document.getElementById("autoExploreStatus");
+  if(b){
+    b.textContent=running?"AUTO STOP":"AUTO START";
+    b.classList.toggle("auto-explore-on",running);
+  }
+  if(st){
+    let policy=document.getElementById("autoExplorePolicy")?.value||"safe";
+    let label={safe:"安全重視",loot:"宝箱重視",deep:"深層重視"}[policy]||policy;
+    st.textContent=D_AUTO_PAUSED_FOR_BATTLE?"戦闘中・一時停止":running?("稼働中 / "+label):"停止中";
+  }
+}
+function setExploreMode(mode){
+  let d=S.dungeon;if(!d?.active)return;
+  d.exploreMode=mode;
+  track("dungeon_mode",{source:mode,floor:d.floor});
+  renderDungeon();
+
+  if(mode==="manual"){
+    stopAutoExplore("manual");
+  }else{
+    // Selecting AUTO means start immediately.
+    startAutoExplore("mode_selected");
+  }
+}
+function startAutoExplore(reason="manual_start"){
+  let d=S.dungeon;
+  if(!d?.active){
+    dungeonUiExpired();
+    return;
+  }
+  d.exploreMode="auto";
+  d.autoRunning=true;
+  D_AUTO_PAUSED_FOR_BATTLE=false;
+  if(D_AUTO_TIMER){clearTimeout(D_AUTO_TIMER);D_AUTO_TIMER=null;}
+  updateAutoExploreUI();
+  track("dungeon_auto_toggle",{result:"on",reason,floor:d.floor,policy:document.getElementById("autoExplorePolicy")?.value||"safe"});
+  D_AUTO_TIMER=setTimeout(autoExploreLoop,120);
+}
+function stopAutoExplore(reason="user"){
+  if(D_AUTO_TIMER){clearTimeout(D_AUTO_TIMER);D_AUTO_TIMER=null;}
+  if(S.dungeon?.active)S.dungeon.autoRunning=false;
+  D_AUTO_PAUSED_FOR_BATTLE=false;
+  updateAutoExploreUI();
+  if(S.dungeon?.active)track("dungeon_auto_toggle",{result:"off",reason,floor:S.dungeon.floor});
+}
+function pauseAutoForBattle(){
+  let d=S.dungeon;if(!d?.active)return;
+  if(D_AUTO_TIMER){clearTimeout(D_AUTO_TIMER);D_AUTO_TIMER=null;}
+  D_AUTO_PAUSED_FOR_BATTLE=!!d.autoRunning;
+  updateAutoExploreUI();
+}
+function resumeAutoAfterBattle(){
+  let d=S.dungeon;
+  if(!d?.active)return;
+  if(d.exploreMode==="auto" && (d.autoRunning || D_AUTO_PAUSED_FOR_BATTLE)){
+    d.autoRunning=true;
+    D_AUTO_PAUSED_FOR_BATTLE=false;
+    updateAutoExploreUI();
+    if(D_AUTO_TIMER){clearTimeout(D_AUTO_TIMER);}
+    D_AUTO_TIMER=setTimeout(autoExploreLoop,400);
+  }
+}
+function toggleAutoExplore(){
+  let d=S.dungeon;
+  if(!d?.active){
+    dungeonUiExpired();
+    return;
+  }
+  if(d.autoRunning)stopAutoExplore("button");
+  else startAutoExplore("button");
+}
+function onAutoPolicyChange(){
+  let d=S.dungeon;if(!d?.active)return;
+  let policy=document.getElementById("autoExplorePolicy")?.value||"safe";
+  track("dungeon_auto_policy",{source:policy,floor:d.floor});
+  updateAutoExploreUI();
+
+  // Change strategy immediately without stopping the run.
+  if(d.exploreMode==="auto" && !B){
+    d.autoRunning=true;
+    if(D_AUTO_TIMER){clearTimeout(D_AUTO_TIMER);}
+    D_AUTO_TIMER=setTimeout(autoExploreLoop,80);
+  }
+}
+function neighborOptions(){
+  let d=S.dungeon,opts=[];
+  [[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy])=>{
+    let x=d.x+dx,y=d.y+dy;
+    if(x<0||y<0||x>=d.size||y>=d.size)return;
+    let t=d.map[y][x];
+    if(t!=="wall")opts.push({dx,dy,x,y,t,seen:!!d.seen[x+","+y]});
+  });
+  return opts;
+}
+function autoExploreStep(){
+  let d=S.dungeon;
+  if(!d?.active){
+    dungeonUiExpired();
+    return false;
+  }
+  if(B){pauseAutoForBattle();return false;}
+
+  let policy=document.getElementById("autoExplorePolicy")?.value||"safe";
+
+  // Safety policy.
+  if(policy==="safe" && (d.hp<=32 || d.en<=3)){
+    dungeonMsg("AUTO: HP/ENERGY低下のため帰還。");
+    track("dungeon_auto_return",{floor:d.floor,hp:d.hp,en:d.en,policy});
+    dReturn();return false;
+  }
+  // Loot policy protects accumulated loot.
+  if(policy==="loot" && d.bag.length>=6 && (d.hp<=55 || d.en<=4)){
+    dungeonMsg("AUTO: 戦利品保護のため帰還。");
+    track("dungeon_auto_return",{floor:d.floor,hp:d.hp,en:d.en,policy});
+    dReturn();return false;
+  }
+  // Even deep mode should not suicide at 0 energy / critical HP.
+  if(policy==="deep" && (d.hp<=18 || d.en<=1)){
+    dungeonMsg("AUTO: 限界のため緊急帰還。");
+    track("dungeon_auto_return",{floor:d.floor,hp:d.hp,en:d.en,policy});
+    dReturn();return false;
+  }
+
+  let opts=neighborOptions();
+  if(!opts.length){
+    dWait();
+    return true;
+  }
+
+  function score(o){
+    let s=0;
+    if(!o.seen)s+=24;
+    if(o.t==="exit")s+=(policy==="deep"?80:policy==="safe"?4:18);
+    if(o.t==="chest")s+=(policy==="loot"?90:40);
+    if(o.t==="merchant")s+=(policy==="loot"?20:10);
+    if(o.t==="rival")s+=(policy==="safe"?-80:policy==="deep"?5:-15);
+    if(o.t==="enemy")s+=(policy==="safe"?-32:policy==="deep"?15:0);
+    if(o.t==="trap")s-=70;
+    // Prefer unseen routes over oscillating between already seen tiles.
+    if(o.seen)s-=8;
+    s+=rand(0,6);
+    return s;
+  }
+
+  opts.sort((a,b)=>score(b)-score(a));
+  let o=opts[0];
+  track("dungeon_auto_step",{floor:d.floor,policy,target:o.t,x:o.x,y:o.y});
+  dMove(o.dx,o.dy);
+  return true;
+}
+function autoExploreLoop(){
+  let d=S.dungeon;
+  D_AUTO_TIMER=null;
+
+  if(!d?.active)return;
+  if(B){
+    pauseAutoForBattle();
+    return;
+  }
+  if(d.exploreMode!=="auto" || !d.autoRunning){
+    updateAutoExploreUI();
+    return;
+  }
+
+  let continued=autoExploreStep();
+  if(continued && S.dungeon?.active && S.dungeon.exploreMode==="auto" && S.dungeon.autoRunning && !B){
+    D_AUTO_TIMER=setTimeout(autoExploreLoop,520);
+  }
+  updateAutoExploreUI();
+}
+
+function dMove(dx,dy){
+  let d=S.dungeon;if(!d?.active)return;
+  let nx=d.x+dx,ny=d.y+dy;
+  if(nx<0||ny<0||nx>=d.size||ny>=d.size)return;
+  let tile=d.map[ny][nx];if(tile==="wall")return;
+  d.x=nx;d.y=ny;d.en=Math.max(0,d.en-1);d.depth++;
+  revealAround();resolveDungeonTile(tile,nx,ny);
+  if(d.en<=0){d.hp-=8;d.en=0;dungeonMsg("疲労で8ダメージ。帰還を考えた方がいい。")}
+  if(d.hp<=0){dungeonFail();return}
+  track("dungeon_move",{floor:d.floor,tile,x:nx,y:ny,hp:d.hp,en:d.en});
+  save();renderDungeon();syncStatusUI();
+}
+function dWait(){
+  let d=S.dungeon;if(!d?.active)return;
+  d.en=Math.min(18,d.en+1);dungeonMsg("その場で様子を見た。ENERGY +1");track("dungeon_wait",{floor:d.floor});renderDungeon();syncStatusUI();
+}
+function resolveDungeonTile(tile,x,y){
+  let d=S.dungeon;
+  if(tile==="floor"||tile==="seen")return;
+  d.map[y][x]="floor";
+  if(tile==="enemy"){
+    let dmg=Math.max(3,rand(5,12)-Math.floor(S.lv*.3));
+    if(d.sealed){dmg=Math.floor(dmg*.5);d.sealed=false}
+    d.hp-=dmg;
+    if(Math.random()<.55){let c=choice(SPEC.filter(c=>c.town===S.town||c.rank==="C"));d.bag.push(c.id);dungeonMsg("敵を倒した。"+c.name+"を拾った。")}
+    else dungeonMsg("敵を倒した。"+dmg+"ダメージ。");
+  }
+  if(tile==="chest"){
+    let c=choice(SPEC);d.bag.push(c.id);let coin=rand(20,70);d.coins+=coin;
+    dungeonMsg("宝箱！ "+c.name+" と "+coin+"C を発見。");
+  }
+  if(tile==="trap"){
+    let dmg=rand(8,18);d.hp-=dmg;dungeonMsg("罠！ "+dmg+"ダメージ。");
+  }
+  if(tile==="rival"){pauseAutoForBattle();
+    let n=choice(NPCS);dungeonMsg(n.name+"と遭遇。戦闘画面へ。");
+    track("dungeon_rival",{npc:n.name,floor:d.floor});battle(n);
+  }
+  if(tile==="merchant"){
+    let price=80;
+    if(S.coin>=price&&confirm("地下商人：80Cでランダムカードを買う？")){
+      S.coin-=price;let c=choice(SPEC);d.bag.push(c.id);dungeonMsg("地下商人から "+c.name+" を購入。");
+    }else dungeonMsg("地下商人を見送った。");
+  }
+  if(tile==="exit"){
+    if(confirm("次の階へ進みますか？ ここで帰還もできます。")){
+      d.floor++;d.en=Math.min(18,d.en+4);generateDungeonFloor();dungeonMsg("地下"+d.floor+"階へ降りた。");
+      track("dungeon_floor",{floor:d.floor});
+    }else dungeonMsg("階段の前で立ち止まった。");
+  }
+}
+function dungeonMsg(msg){document.getElementById("dungeonLog").textContent=msg}
+function dReturn(){stopAutoExplore("return");
+  let d=S.dungeon;if(!d?.active){dungeonUiExpired();return;}
+  let tr=ensureTrial();
+  if(!tr.firstReturnReward && d.bag.length===0){
+    let p=pool(S.town).filter(condOK);
+    if(p.length){
+      let c=choice(p);
+      d.bag.push(c.id);
+      log("初回帰還ボーナス："+c.name+"を発見。","good");
+    }
+  }
+  tr.firstReturnReward=true;
+  markTrial("returned");
+  d.bag.forEach(id=>obtain(id));S.coin+=d.coins;
+  track("dungeon_return",{floor:d.floor,cards:d.bag.length,coins:d.coins});
+  let n=d.bag.length,c=d.coins;S.dungeon={active:false};
+  save();syncStatusUI();switchView("world");log("ダンジョンから帰還。カード"+n+"枚 / "+c+"Cを確定。","good");
+}
+function dungeonFail(){stopAutoExplore("fail");
+  let d=S.dungeon;
+  let keep=Math.floor(d.bag.length*.25),kept=d.bag.slice(0,keep);
+  kept.forEach(id=>obtain(id));
+  let lost=d.bag.length-keep;
+  S.coin=Math.max(0,S.coin-Math.floor(S.coin*.12));
+  track("dungeon_fail",{floor:d.floor,lostCards:lost,keptCards:keep});
+  S.dungeon={active:false};S.hp=Math.max(1,Math.floor(S.hp*.5));
+  save();syncStatusUI();switchView("world");log("ダンジョンで力尽きた。未確定カード"+lost+"枚を失った。","bad");
+}
+function useDungeonSkill(type){
+  let d=S.dungeon;if(!d?.active)return;
+  if(type==="vision"){d.vision=true;revealAround();dungeonMsg("透視：フロア全体が見えた。");track("dungeon_skill",{source:"vision"})}
+  if(type==="return"){dungeonMsg("脱出カードを使用。");track("dungeon_skill",{source:"return"});dReturn();return}
+  if(type==="seal"){d.sealed=true;dungeonMsg("封印：次の敵特殊行動を弱体化。");track("dungeon_skill",{source:"seal"})}
+  renderDungeon();
+}
+function renderDungeon(){
+  let d=S.dungeon;if(!d?.active)return;
+  document.getElementById("dFloor").textContent=d.floor;let rs=document.getElementById("dRunState");if(rs)rs.textContent=d.active?"ACTIVE":"ENDED";
+  document.getElementById("dHp").textContent=d.hp;
+  document.getElementById("dEn").textContent=d.en;
+  document.getElementById("dDepth").textContent=d.depth;
+  document.getElementById("dHpBar").style.width=Math.max(0,d.hp)+"%";
+  let map=document.getElementById("dungeonMap");map.innerHTML="";
+  for(let y=0;y<d.size;y++)for(let x=0;x<d.size;x++){
+    let t=d.map[y][x],seen=d.seen[x+","+y],el=document.createElement("div");
+    el.className="tile "+(seen?t:"wall")+(x===d.x&&y===d.y?" player":"");
+    if(seen&&t!=="wall")el.classList.add("seen",t);
+    map.appendChild(el);
+  }
+  if(document.getElementById("manualExploreControls")){
+    let mode=d.exploreMode||"manual";
+    document.getElementById("manualExploreControls").style.display=mode==="manual"?"grid":"none";
+    document.getElementById("autoExploreControls").style.display=mode==="auto"?"flex":"none";
+    document.getElementById("manualExploreBtn")?.classList.toggle("primary",mode==="manual");
+    document.getElementById("autoExploreBtn")?.classList.toggle("primary",mode==="auto");
+  }
+  updateAutoExploreUI();
+  document.getElementById("runBag").innerHTML=d.bag.length?d.bag.map(id=>'<div class="runitem">'+cdef(id).name+'</div>').join(""):'<div class="small">未確定戦利品なし</div>';
+}
+
+function switchView(id){syncStatusUI();
+  // IMPORTANT: clear both class and inline display from every view.
+  // Previous versions only removed .active, leaving style="display:block" behind.
+  document.querySelectorAll("main > section").forEach(s=>{
+    s.classList.remove("active");
+    s.style.display="none";
+  });
+
+  // Never show a stale dungeon screen after the run has already ended.
+  if(id==="dungeon" && !S.dungeon?.active){
+    id="world";
+  }
+
+  let el=document.getElementById(id);
+  if(el){
+    el.classList.add("active");
+    el.style.display="block";
+  }
+
+  document.querySelectorAll("#bottomNav button").forEach(b=>
+    b.classList.toggle("active",b.dataset.view===id)
+  );
+
+  if(id==="cleanCards")renderCleanCards();
+  if(id==="cleanPlayers")renderCleanPlayers();
+  if(id==="cleanMarket")renderCleanMarket();
+  if(id==="cleanMenu")renderCleanMenu();
+  if(id==="dungeon")renderDungeon();
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showLegacySection(id){
+  let src=document.getElementById(id);
+  if(!src)return;
+  document.getElementById("legacyTitle").textContent=id.toUpperCase();
+  let clone=src.cloneNode(true);
+  clone.style.display="block";
+  clone.id="legacyClone_"+id;
+  document.getElementById("legacyBody").innerHTML="";
+  document.getElementById("legacyBody").appendChild(clone);
+  document.getElementById("legacyDrawer").classList.add("show");
+}
+function showCardDetail(id){
+  let c=cdef(id);if(!c)return;
+  let owned=(S.specified?.[id]?1:0)+(S.free?.[id]||0)+(S.portfolio?.[id]||0);
+  document.getElementById("cardDetailBody").innerHTML=
+    '<div class="card r-'+c.rank+'"><div class="id">#'+String(c.id).padStart(3,"0")+' / RANK '+c.rank+'</div><div class="name">'+c.name+'</div><div class="desc"><b>取得:</b> '+c.condText+' / '+T[c.town].name+'<br><b>効果:</b> '+c.effectText+'</div><span class="tag">所持 ×'+owned+'</span></div>';
+  document.getElementById("cardDrawer").classList.add("show");
+}
+function renderCleanCards(){
+  markTrial("viewedCards");
+  let owned=Object.keys(S.specified||{}).length;
+  document.getElementById("cleanCardCount").textContent=owned;
+  document.getElementById("cleanOwned").textContent=owned;
+  document.getElementById("cleanFree").textContent=fc();
+  document.getElementById("cleanS").textContent=SPEC.filter(c=>c.rank==="S"&&S.specified?.[c.id]).length;
+  document.getElementById("cleanA").textContent=SPEC.filter(c=>c.rank==="A"&&S.specified?.[c.id]).length;
+  document.getElementById("cleanCardGrid").innerHTML=SPEC.map(c=>{
+    let o=S.specified?.[c.id]?1:0;
+    return '<div class="compact-card r-'+c.rank+'" onclick="showCardDetail('+c.id+')"><div class="id">#'+String(c.id).padStart(3,"0")+' '+c.rank+'</div><div class="name">'+c.name+'</div><span class="tag">'+(o?"OWNED":"LOCKED")+'</span></div>';
+  }).join("");
+}
+
+let TRADE_UI={npcIndex:null,offer:null,target:null};
+
+function openTradeDrawer(npcIndex){
+  let n=NPCS[npcIndex];
+  if(!n)return;
+
+  TRADE_UI={npcIndex,offer:null,target:null};
+  document.getElementById("tradeNpcName").textContent=n.name;
+  document.getElementById("tradeNpcMeta").textContent=
+    "Lv."+n.lv+" / "+T[n.town].name+" / "+n.cards.length+" cards / 性格 "+n.mood;
+
+  renderTradeChoices();
+  document.getElementById("tradeDrawer").classList.add("show");
+  track("trade_open",{npc:n.name});
+}
+function closeTradeDrawer(){
+  document.getElementById("tradeDrawer").classList.remove("show");
+  TRADE_UI={npcIndex:null,offer:null,target:null};
+}
+function renderTradeChoices(){
+  let n=NPCS[TRADE_UI.npcIndex];
+  if(!n)return;
+  let mine=Object.keys(S.free||{}).map(Number).filter(id=>(S.free[id]||0)>0 && cdef(id));
+
+  document.getElementById("tradeMine").innerHTML=mine.length?mine.map(id=>{
+    let c=cdef(id),sel=TRADE_UI.offer===id?" trade-selected":"";
+    return '<div class="compact-card r-'+c.rank+sel+'" onclick="selectTradeOffer('+id+')"><div class="name">'+c.name+'</div><div class="small">所持 '+S.free[id]+' / '+c.rank+'</div></div>';
+  }).join(""):'<div class="small">交換に出せる重複カードがありません。</div>';
+
+  let unique=[...new Set(n.cards||[])].filter(id=>cdef(id));
+  document.getElementById("tradeTheirs").innerHTML=unique.length?unique.map(id=>{
+    let c=cdef(id),sel=TRADE_UI.target===id?" trade-selected":"";
+    let owned=(S.specified?.[id]?1:0)+(S.free?.[id]||0);
+    return '<div class="compact-card r-'+c.rank+sel+'" onclick="selectTradeTarget('+id+')"><div class="name">'+c.name+'</div><div class="small">'+c.rank+' / 自分所持 '+owned+'</div></div>';
+  }).join(""):'<div class="small">相手は交換可能なカードを持っていません。</div>';
+
+  let ok=TRADE_UI.offer&&TRADE_UI.target;
+  let offer=TRADE_UI.offer?cdef(TRADE_UI.offer)?.name:"未選択";
+  let target=TRADE_UI.target?cdef(TRADE_UI.target)?.name:"未選択";
+  document.getElementById("tradeSelection").textContent="出す: "+offer+" → 欲しい: "+target;
+  document.getElementById("tradeConfirm").disabled=!ok;
+}
+function selectTradeOffer(id){
+  TRADE_UI.offer=id;renderTradeChoices();
+}
+function selectTradeTarget(id){
+  TRADE_UI.target=id;renderTradeChoices();
+}
+function cardTradeValue(id){
+  let c=cdef(id);
+  return {S:100,A:65,B:35,C:18}[c?.rank]||18;
+}
+function confirmSelectedTrade(){
+  let n=NPCS[TRADE_UI.npcIndex],offer=TRADE_UI.offer,target=TRADE_UI.target;
+  if(!n||!offer||!target)return;
+  if(!S.free?.[offer]){renderTradeChoices();return;}
+
+  let base=n.mood==="trader"?.78:n.mood==="friendly"?.68:n.mood==="hostile"?.32:.52;
+  let valueDiff=cardTradeValue(offer)-cardTradeValue(target);
+  let chance=Math.max(.18,Math.min(.92,base+valueDiff*.006));
+
+  if(Math.random()<chance){
+    removeFree(offer);
+    obtain(target);
+    let idx=n.cards.indexOf(target);
+    if(idx>=0)n.cards.splice(idx,1);
+    n.cards.push(offer);
+    S.trades++;
+    track("trade",{npc:n.name,result:"success",source:offer,target:target,chance});
+    log("交換成立："+cdef(offer).name+" → "+cdef(target).name,"good");
+    document.getElementById("tradeSelection").textContent="交換成立。";
+    save();syncStatusUI();render();renderCleanPlayers();
+    setTimeout(closeTradeDrawer,450);
+  }else{
+    track("trade",{npc:n.name,result:"reject",source:offer,target:target,chance});
+    document.getElementById("tradeSelection").textContent=n.name+"はその条件を断った。別の組み合わせを試せます。";
+    log(n.name+"が交換を拒否。","warn");
+  }
+}
+function cleanDuel(npcIndex){
+  let n=NPCS[npcIndex];
+  if(!n)return;
+  track("duel_from_players",{npc:n.name});
+  battle(n);
+}
+
+function renderCleanPlayers(){
+  document.getElementById("cleanProfileName").textContent=currentPlayerName();
+  document.getElementById("cleanProfileMeta").textContent="Lv."+S.lv+" / "+T[S.town].name+" / 指定 "+sc()+"/100 / "+S.coin+"C";
+
+  document.getElementById("cleanPlayerList").innerHTML=NPCS.map((n,i)=>{
+    let sameTown=n.town===S.town;
+    let duplicates=Object.keys(S.free||{}).filter(id=>(S.free[id]||0)>0).length;
+    return '<div class="npc">'+
+      '<div class="npc-head"><div><b>'+n.name+'</b><div class="small">Lv.'+n.lv+' / '+T[n.town].name+'</div></div><span class="tag">'+n.cards.length+' cards</span></div>'+
+      '<div class="small">戦略: '+(n.strategy||n.mood||"AI")+' / 資産 '+Math.round(n.cash||0)+'C</div>'+
+      '<div class="player-actions">'+
+        '<button onclick="cleanDuel('+i+')">戦う</button>'+
+        '<button class="primary" onclick="openTradeDrawer('+i+')" '+(duplicates?'':'disabled')+'>交換</button>'+
+      '</div>'+
+      '<div class="small">'+(duplicates?"交換材料: 重複カード "+duplicates+"種":"重複カードができると交換できます")+'</div>'+
+    '</div>';
+  }).join("");
+}
+function renderCleanMarket(){
+  ensureMarketState();
+  document.getElementById("cleanMarketSummary").textContent=T[S.town].name+" / BUY "+townMarketIndex(S.town,"buy").toFixed(2)+"x / SELL "+townMarketIndex(S.town,"sell").toFixed(2)+"x / "+currentMarketMood();
+  let cards=SPEC.slice().sort((a,b)=>(S.market?.[b.id]?.trend||0)-(S.market?.[a.id]?.trend||0)).slice(0,6);
+  document.getElementById("cleanMarketCards").innerHTML=cards.map(c=>
+    '<div class="compact-card r-'+c.rank+'" onclick="showCardDetail('+c.id+')"><div class="name">'+c.name+'</div><div class="small">'+(S.market?.[c.id]?.price||rankPrice(c.rank))+'C</div></div>'
+  ).join("");
+}
+function renderCleanMenu(){
+  let s=document.getElementById("cleanSaveStatus");if(s)s.textContent=document.getElementById("autosaveStatus")?.textContent||"AUTO SAVE ON";
+}
+document.querySelectorAll("#bottomNav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+document.getElementById("enterDungeon").onclick=newDungeonRun;
+
+load();ensureTelemetry();track("session_start",{version:"v18.12-status-sync"});if(!S.log.length)log("v8 PLAYTEST START。テレメトリ記録を開始。","accent");render();save();startAutosave();updateErrorBadge();switchView(S.dungeon?.active?"dungeon":"world");if(!S.playerName)openNameModal(true);else if(!S.tutorialSeen)showTutorial(0);
+</script>
+
+<div class="bottom-nav" id="bottomNav">
+  <button data-view="world" class="active" onclick="switchView('world')"><span class="nav-icon">◉</span>冒険</button>
+  <button data-view="cleanCards" onclick="switchView('cleanCards')"><span class="nav-icon">▣</span>カード</button>
+  <button data-view="cleanPlayers" onclick="switchView('cleanPlayers')"><span class="nav-icon">◎</span>プレイヤー</button>
+  <button data-view="cleanMarket" onclick="switchView('cleanMarket')"><span class="nav-icon">◆</span>市場</button>
+  <button data-view="cleanMenu" onclick="switchView('cleanMenu')"><span class="nav-icon">☰</span>メニュー</button>
+</div>
+
+<div class="drawer" id="cardDrawer" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="drawer-sheet">
+    <div class="section-title"><h2>カード詳細</h2><button onclick="document.getElementById('cardDrawer').classList.remove('show')">閉じる</button></div>
+    <div id="cardDetailBody" class="card-detail-body"></div>
+  </div>
+</div>
+
+<div class="drawer" id="legacyDrawer" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="drawer-sheet">
+    <div class="section-title"><h2 id="legacyTitle">DETAIL</h2><button onclick="document.getElementById('legacyDrawer').classList.remove('show')">閉じる</button></div>
+    <div id="legacyBody"></div>
+  </div>
+</div>
+
+
+<div class="drawer" id="exportDrawer" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="drawer-sheet">
+    <div class="section-title">
+      <h2>EXPORT</h2>
+      <button onclick="document.getElementById('exportDrawer').classList.remove('show')">閉じる</button>
+    </div>
+    <div class="small" id="exportHint">内容をコピーしてChatGPTへ貼り付けられます。</div>
+    <textarea id="exportText" style="width:100%;height:42vh;margin-top:8px;background:#071019;color:#eef7ff;border:1px solid #31536c;border-radius:10px;padding:10px;font:11px monospace"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" onclick="copyExportText()">クリップボードへコピー</button>
+      <button onclick="selectExportText()">全選択</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="drawer" id="tradeDrawer" onclick="if(event.target===this)closeTradeDrawer()">
+  <div class="drawer-sheet">
+    <div class="section-title">
+      <h2>TRADE</h2>
+      <button onclick="closeTradeDrawer()">閉じる</button>
+    </div>
+    <div class="box">
+      <b id="tradeNpcName">AI</b>
+      <div class="small" id="tradeNpcMeta"></div>
+    </div>
+    <div class="tactical-grid">
+      <div class="box">
+        <b>あなたが出すカード</b>
+        <div class="small">FREEにある重複カードから選択</div>
+        <div id="tradeMine" class="compact-card-grid" style="margin-top:7px"></div>
+      </div>
+      <div class="box">
+        <b>相手から欲しいカード</b>
+        <div class="small">相手の所持カードから選択</div>
+        <div id="tradeTheirs" class="compact-card-grid" style="margin-top:7px"></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="small" id="tradeSelection">カードを1枚ずつ選択してください。</div>
+      <button id="tradeConfirm" class="primary" onclick="confirmSelectedTrade()" disabled style="margin-top:8px;width:100%">交換を提案</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="drawer" id="townEventDrawer" onclick="if(event.target===this)closeTownEvent()">
+  <div class="drawer-sheet">
+    <div class="section-title">
+      <h2 id="townEventTitle">街イベント</h2>
+      <button onclick="closeTownEvent()">閉じる</button>
+    </div>
+    <div class="box">
+      <div id="townEventStory" style="font-size:13px;line-height:1.8;white-space:pre-line"></div>
+    </div>
+    <div class="box">
+      <b>RESULT</b>
+      <div id="townEventResult" style="font-size:13px;line-height:1.7;margin-top:6px"></div>
+    </div>
+    <button class="primary" onclick="closeTownEvent()" style="width:100%;min-height:46px">街へ戻る</button>
+  </div>
+</div>
+
+</body></html>
